@@ -14,17 +14,25 @@
 
 #include "hooks/where_hook.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <regex>
+#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 #include <utility>
 
 #include <rex/hook.h>
+#include <rex/logging.h>
 #include <rex/memory/utils.h>
 #include <rex/ppc/context.h>
 
 #include "dev/where.h"
+#include "portal/vv_save.h"
+#include "portal_rex/portal_menu.h"
+#include "portal_rex/run_rules.h"
 #include "portal_rex/soul_gems.h"
 
 namespace {
@@ -72,13 +80,62 @@ std::string SoulGemOf(std::string_view path) {
   return std::string(name);
 }
 
+// Story levels finished the first time, from the slot saves (Core of Light #71, portal/vv_save.h): a
+// zone's _storyModeHighestDifficulty goes from -1 to the difficulty when its level is finished the
+// first time. Swap Force keeps it in the CZoneInfoSave itself (field 3).
+// Found 2026-11-17 in copies of the owner's saves before and after their first levels; the field names
+// from the game's meta objects (debug kit). Reads only.
+constexpr size_t kFinishedField = 3;
+// The story levels the run spreads the locked Skylanders over (the zones' last path part):
+// the 17 chapters, one zone each (tutorial_a is the start of the first: the owner's save after the
+// tutorial has only tutorial_b finished).
+const std::vector<std::string> kStoryLevels = {
+    "tutorial_b", "ww1", "ww2", "ww3", "ww4", "brn1", "brn2", "brn3", "brn4", "fg1", "fg3", "fg4",
+    "winterkeep02", "verdant1", "outlands01", "outlands02", "finale01",
+};
+// Zones that count when finished but aren't in that list (none in this game).
+const std::vector<std::string> kAlsoLevels = {};
+
+std::filesystem::path g_user_data;  // set before the game runs
+
+// The slot saves: <user data>\<profile>\415608E9\00000001\<slot>\<slot>.xsg (not the options file).
+std::vector<std::filesystem::path> SlotFiles() {
+  std::vector<std::filesystem::path> out;
+  std::error_code ec;
+  for (const auto& profile : std::filesystem::directory_iterator(g_user_data, ec)) {
+    std::error_code ec2;
+    for (const auto& slot : std::filesystem::directory_iterator(profile.path() / "415608E9" / "00000001", ec2)) {
+      const std::string name = slot.path().filename().string();
+      if (name.find("OPTIONS") != std::string::npos) continue;
+      const auto file = slot.path() / (name + ".xsg");
+      if (std::filesystem::is_regular_file(file, ec2)) out.push_back(file);
+    }
+  }
+  return out;
+}
+
+// The story levels finished between two versions of a slot save, told to the run. No Soul Gems from the
+// save yet (the run gets them from the Soul Gem movies).
+std::vector<std::string> SaveFinds(std::span<const uint8_t> before, std::span<const uint8_t> after) {
+  for (const std::string& zone : skylanders::portal::VvZonesFinished(before, after, kFinishedField)) {
+    const bool story = std::find(kStoryLevels.begin(), kStoryLevels.end(), zone) != kStoryLevels.end() ||
+                       std::find(kAlsoLevels.begin(), kAlsoLevels.end(), zone) != kAlsoLevels.end();
+    REXLOG_INFO("Level finished (the save): {}{}", zone, story ? "" : " (not a story level)");
+    if (story) skylanders::LevelFinished(zone);
+  }
+  return {};
+}
+
 }  // namespace
 
 namespace swapforcerecomp {
 
-void InstallWhere() {
+void InstallWhere(const std::filesystem::path& user_data_root) {
   skylanders::dev::WatchLevelArchives(&LevelOfArchive);
   skylanders::WatchSoulGems(&SoulGemOf);
+  g_user_data = user_data_root;
+  skylanders::run::SetStoryLevels(kStoryLevels);
+  skylanders::WatchSoulGemSaves(&SlotFiles, &SaveFinds);
 }
 
 }  // namespace swapforcerecomp
