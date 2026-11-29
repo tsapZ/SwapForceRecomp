@@ -14,17 +14,25 @@
 
 #include "hooks/where_hook.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <regex>
+#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 #include <utility>
 
 #include <rex/hook.h>
+#include <rex/logging.h>
 #include <rex/memory/utils.h>
 #include <rex/ppc/context.h>
 
 #include "dev/where.h"
+#include "portal/vv_save.h"
+#include "portal_rex/portal_menu.h"
+#include "portal_rex/run_rules.h"
 #include "portal_rex/soul_gems.h"
 
 namespace {
@@ -72,13 +80,86 @@ std::string SoulGemOf(std::string_view path) {
   return std::string(name);
 }
 
+// Story levels finished the first time, from the slot saves (Core of Light #71, portal/vv_save.h): a
+// zone's _storyModeHighestDifficulty goes from -1 to the difficulty when its level is finished the
+// first time. Swap Force keeps it in the CZoneInfoSave itself (field 3).
+// Found 2026-11-17 in copies of the owner's saves before and after their first levels; the field names
+// from the game's meta objects (debug kit). Reads only.
+constexpr size_t kFinishedField = 3;
+// The story levels the run spreads the locked Skylanders over (the zones' last path part):
+// the 17 chapters, one zone each (tutorial_a is the start of the first: the owner's save after the
+// tutorial has only tutorial_b finished).
+const std::vector<std::string> kStoryLevels = {
+    "tutorial_b", "ww1", "ww2", "ww3", "ww4", "brn1", "brn2", "brn3", "brn4", "fg1", "fg3", "fg4",
+    "winterkeep02", "verdant1", "outlands01", "outlands02", "finale01",
+};
+// Zones that count when finished but aren't in that list (none in this game).
+const std::vector<std::string> kAlsoLevels = {};
+
+std::filesystem::path g_user_data;  // set before the game runs
+
+// The slot saves: <user data>\<profile>\415608E9\00000001\<slot>\<slot>.xsg (not the options file).
+std::vector<std::filesystem::path> SlotFiles() {
+  std::vector<std::filesystem::path> out;
+  std::error_code ec;
+  for (const auto& profile : std::filesystem::directory_iterator(g_user_data, ec)) {
+    std::error_code ec2;
+    for (const auto& slot : std::filesystem::directory_iterator(profile.path() / "415608E9" / "00000001", ec2)) {
+      const std::string name = slot.path().filename().string();
+      if (name.find("OPTIONS") != std::string::npos) continue;
+      const auto file = slot.path() / (name + ".xsg");
+      if (std::filesystem::is_regular_file(file, ec2)) out.push_back(file);
+    }
+  }
+  return out;
+}
+
+// Soul Gems from the slot save (2026-11-18): the game saves the slot right after a pickup (no preview
+// question in this game, so the Soul Gem movies don't come), and the gem is one bit of the slot's
+// collectible trackers (portal/vv_save.h ReadVvTrackerBits): Soul Gem k of the game's SoulGems tracker
+// list (permanent.pak, data\collectibletrackers.igx) is bit 581 + k. Found with two scripted pickups on
+// copies of the owner's save (Wind-Up's gem in brn1: bit 612, place 31; Grilla Drilla's: 587, place 6);
+// the owner's own slot has 605 (place 24, Pop Thorn, from the first level). Places 0-31 are this game's
+// 32 Skylanders with a Soul Gem, in the list's order; the list's later places (the older games'
+// Skylanders) are left out. Reads only.
+constexpr uint32_t kGemFirstBit = 581;
+const std::vector<std::string_view> kGemOrder = {
+    "Aviator", "Cowboy", "FireKnight", "Fireworks", "Fortune", "Freeze",   "Gorilla",    "Magnet",
+    "Miner",   "Ninja",  "Panther",    "Pirate",    "Spyder",  "Statue",   "Stormbird",  "Vampire",
+    "BeeTree", "CatGryphon", "DaBomb", "DuneBug",  "EelGirl", "Fangirl",  "Fryno",      "Lockjaw",
+    "Puffer",  "Reaper", "Scorpion",   "Shaman",    "Sungirl", "Swordfish", "TopsyDerby", "Windup",
+};
+
+// The story levels finished between two versions of a slot save, told to the run, and the Soul Gems
+// found between them (the run's names, as the Soul Gem movies give them).
+std::vector<std::string> SaveFinds(std::span<const uint8_t> before, std::span<const uint8_t> after) {
+  for (const std::string& zone : skylanders::portal::VvZonesFinished(before, after, kFinishedField)) {
+    const bool story = std::find(kStoryLevels.begin(), kStoryLevels.end(), zone) != kStoryLevels.end() ||
+                       std::find(kAlsoLevels.begin(), kAlsoLevels.end(), zone) != kAlsoLevels.end();
+    REXLOG_INFO("Level finished (the save): {}{}", zone, story ? "" : " (not a story level)");
+    if (story) skylanders::LevelFinished(zone);
+  }
+  std::vector<std::string> gems;
+  for (const uint32_t place :
+       skylanders::portal::VvTrackerBitsNew(before, after, kGemFirstBit, uint32_t(kGemOrder.size()))) {
+    // The movie name's form ("Soul_Gem_<internal>_Mix_360.bk2") so SoulGemOf names it as the movies do.
+    std::string name = SoulGemOf("Soul_Gem_" + std::string(kGemOrder[place]) + "_Mix_360.bk2");
+    REXLOG_INFO("Soul Gem found (the save): {}", name);
+    gems.push_back(std::move(name));
+  }
+  return gems;
+}
+
 }  // namespace
 
 namespace swapforcerecomp {
 
-void InstallWhere() {
+void InstallWhere(const std::filesystem::path& user_data_root) {
   skylanders::dev::WatchLevelArchives(&LevelOfArchive);
   skylanders::WatchSoulGems(&SoulGemOf);
+  g_user_data = user_data_root;
+  skylanders::run::SetStoryLevels(kStoryLevels);
+  skylanders::WatchSoulGemSaves(&SlotFiles, &SaveFinds);
 }
 
 }  // namespace swapforcerecomp
