@@ -121,11 +121,11 @@ cutscenes and dialogue included, and in automated test runs all 18 story levels 
 crash. Nobody has played it to the end yet, so if something breaks further in, please [tell
 me](https://github.com/tsapZ/SwapForceRecomp/issues/new/choose).
 
-**What's tested** (as of 2026-11-12):
+**What's tested** (as of 2026-12-02):
 
 | | |
 |---|---|
-| Every story level loads | all 18, by script |
+| Every story level loads | all 18, by script, last on 2026-12-01 |
 | Played by hand | the tutorial and the first level |
 | Real USB portal | a PS3 portal reads and saves figures; swapper toys on a real portal not yet ([#42](https://github.com/tsapZ/SwapForceRecomp/issues/42)) |
 | Two players | two controllers, by hand and by script |
