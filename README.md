@@ -228,6 +228,7 @@ The banner and the button at the top are drawn by Core of Light's [`tools/make_b
   Light artwork, and the banner at the top, made from it (CC BY 4.0).
 - **[Laytonator2](https://github.com/Laytonator2)**: the PlayStation button prompts, drawn in the PS3's
   style (CC BY 4.0).
+- **[CassetteMan897](https://github.com/CassetteMan897)**: help with the title updates.
 - **[extract-xiso](https://github.com/XboxDev/extract-xiso)** is included (prebuilt, unmodified) in
   `installer/` to unpack an Xbox 360 ISO. It keeps its own license
   (`installer/extract-xiso.LICENSE.txt`).
