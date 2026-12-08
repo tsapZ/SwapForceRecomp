@@ -163,7 +163,7 @@ std::vector<std::string> AllGems() {
   for (size_t place = 0; place < kGemOrder.size(); ++place) out.push_back(GemName(place));
   return out;
 }
-std::vector<std::string> GemsInSave(std::span<const uint8_t> slot) {
+std::optional<std::vector<std::string>> GemsInSave(const std::filesystem::path&, std::span<const uint8_t> slot) {
   std::vector<std::string> out;
   for (const uint32_t place :
        skylanders::portal::VvTrackerBitsNew({}, slot, kGemFirstBit, uint32_t(kGemOrder.size()))) {
