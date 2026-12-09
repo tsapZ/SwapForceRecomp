@@ -414,7 +414,7 @@ SettingsPage GamePage() {
 
 SettingsPage PortalPage() {
   SettingsPage page{"Portal", "Portal", {}};
-  Setting mode{"portal_mode", "Portal", "Portal",
+  Setting mode{"portal_mode", "Portal used", "Benutztes Portal",
                "Where the figures come from.\n"
                "Automatic: the portal menu (Xbox button) puts figures on, and a real Portal of "
                "Power works as soon as it's plugged in, for the figures you have and the ones you "
@@ -480,8 +480,8 @@ Setting ButtonSetting(const char* cvar, const char* en, const char* de, const ch
 SettingsPage ControlsPage() {
   SettingsPage page{"Controls", "Steuerung", {}};
   Setting overview;
-  overview.en = "Overview";
-  overview.de = "\xC3\x9C" "bersicht";
+  overview.en = "Button overview";
+  overview.de = "Tasten\xC3\xBC" "bersicht";
   overview.help_en =
       "Every menu button on the controller. The game's own buttons (jump, attacks) are shown by "
       "the game: Pause > Options > Controls.";
@@ -529,7 +529,7 @@ SettingsPage ControlsPage() {
   // The player menu from here too (its buttons can be switched off).
   page.settings.push_back(skylanders::PlayerMenuSetting());
   page.settings.push_back(ButtonSetting(
-      "settings_menu_buttons", "Settings", "Einstellungen",
+      "settings_menu_buttons", "Settings menu", "Einstellungsmen\xC3\xBC",
       "Opens this menu (keyboard: F4).", "\xC3\x96" "ffnet dieses Men\xC3\xBC (Tastatur: F4).",
       {{"back+rb", "Back+RB", "Back+RB"}, {"back+x", "Back+X", "Back+X"}}));
   // No "Aus" here (it was until 2026-10-23): with it a controller could no longer open this
@@ -557,10 +557,6 @@ SettingsPage ControlsPage() {
 // don't unlock while one is on). The unlock is no cheat: Nightmare makes the game harder.
 SettingsPage ExtrasPage() {
   SettingsPage page{"Extras", "Extras", {}};
-  // The owner's wish (2026-11-03): every cheat below can be hidden (and is switched off then).
-  page.settings.push_back(skylanders::ShowCheatsSetting());
-  // Off: achievements unlock with cheats on too (on by default; Core of Light Discussion #79).
-  page.settings.push_back(skylanders::CheatsPauseAchievementsSetting());
   page.settings.push_back(
       {"nightmare_from_start", "Nightmare from the start", "Albtraum von Anfang an",
        "The hardest difficulty can be picked right away, without finishing Story Mode first.\n"
@@ -571,6 +567,10 @@ SettingsPage ExtrasPage() {
        "\n"
        "Dein Spielstand bleibt, wie er ist: Schaltest du das aus, ist Albtraum wieder gesperrt, "
        "bis du ihn freispielst."});
+  // The owner's wish (2026-11-03): every cheat below can be hidden (and is switched off then).
+  page.settings.push_back(skylanders::ShowCheatsSetting());
+  // Off: achievements unlock with cheats on too (on by default; Core of Light Discussion #79).
+  page.settings.push_back(skylanders::CheatsPauseAchievementsSetting());
   // As in Spyro's Adventure, Giants and Trap Team, same setting name: src/hooks/god_mode_hook.cpp
   // turns on the game's own god mode, which spares only the players' Skylanders.
   page.settings.push_back(skylanders::CheatSetting(
