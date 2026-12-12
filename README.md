@@ -42,7 +42,7 @@ nothing of it comes with this project.
 
 **How do I swap without the toys?** In the portal menu: put a swapper together from any top and bottom half, as you would on the portal.
 
-**Which game do I need? Does my Wii or PS3 copy work?** Your own copy of Swap Force on Xbox 360: for now the European Xbox 360 disc ([which one exactly](#which-disc)), as an ISO or an extracted folder. The setup takes the game's data from it; nothing of the game comes with this. Wii, PS3 and other versions are different programs and don't work.
+**Which game do I need? Does my Wii or PS3 copy work?** Your own copy of Swap Force on Xbox 360: the European, USA or Latin American Xbox 360 disc ([which ones exactly](#which-disc)), as an ISO or an extracted folder. The setup takes the game's data from it; nothing of the game comes with this. Wii, PS3 and other versions are different programs and don't work.
 
 **Is this an emulator?** No. The game's code is recompiled into a Windows program, so it runs natively: higher resolutions, 60 FPS and more, a settings menu, the portal menu. Emulators like Dolphin or Xenia run the original game instead; both are fine ways to play.
 
@@ -171,9 +171,17 @@ new PC.
 
 ## Which disc
 
-The European Xbox 360 disc with English and German (PAL, title `415608E9`). Its SHA-256 is in
+| Disc | Languages | |
+|---|---|---|
+| Skylanders - Swap Force (Europe) (En,De) | English, German | the disc this port is made for |
+| Skylanders - Swap Force (Europe) (Es,It) | Spanish, Italian | same code: works |
+| Skylanders - Swap Force (USA, Australia) (En,Fr) | English, French | same code: works |
+| Skylanders - Swap Force (Latin America) (En,Es,Pt) | English, Spanish, Portuguese | same code: works |
+| Skylanders - Swap Force (Russia) | Russian | another build (version 0.0.0.40): doesn't run |
+
+The port is made for the European English / German disc (PAL, title `415608E9`). Its SHA-256 is in
 [docs/game/default.xex.sha256](docs/game/default.xex.sha256); the setup, the game and the launcher
-check it. Another pressing with the same code (another language set, for example) works as well: they also compare the code part of the file ([docs/game/default.xex.code](docs/game/default.xex.code)). Other regions usually have other code and don't work yet.
+check it. Another pressing with the same code works as well: they also compare the code part of the file ([docs/game/default.xex.code](docs/game/default.xex.code)). The discs marked "same code" above were checked that way (their `default.xex`); a disc that isn't in the table and is refused is worth an issue.
 
 ## Reporting a problem
 
