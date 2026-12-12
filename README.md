@@ -175,6 +175,7 @@ new PC.
 |---|---|---|
 | Skylanders - Swap Force (Europe) (En,De) | English, German | the disc this port is made for |
 | Skylanders - Swap Force (Europe) (Es,It) | Spanish, Italian | same code: works |
+| Skylanders - Swap Force (Europe) (Fr,Nl) | French, Dutch | same code: works |
 | Skylanders - Swap Force (USA, Australia) (En,Fr) | English, French | same code: works |
 | Skylanders - Swap Force (Latin America) (En,Es,Pt) | English, Spanish, Portuguese | same code: works |
 | Skylanders - Swap Force (Russia) | Russian | another build (version 0.0.0.40): doesn't run |
