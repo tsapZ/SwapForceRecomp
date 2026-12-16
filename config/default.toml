@@ -313,3 +313,27 @@ labels = [0x8247A890, 0x8247A6FC, 0x8247A710, 0x8247A724, 0x8247A7A0, 0x8247A7D4
 address = 0x825A8284
 name = "MovieEndCheckHook"
 registers = ["r31"]
+
+# The game's clock and two timers add up their time in whole ticks of 1/8192 s and lose what is cut off each frame, which
+# in very slow motion above 60 FPS is all of it: at game speed 0.01 and 120 FPS the game's time stands still (measured
+# 2026-12-16; Core of Light #230: SuperChargers got stuck that way). Each address is the fctiwz that cuts the ticks:
+# 0x82B0E9CC the clock (sub_82B0E7E0, +4 the game time), 0x829B5EDC (sub_829B5E98, +0x128) and 0x829BDBB8 (sub_829BDB18,
+# +0x18) the timers, with the ticks in the first register and the object they go to in the second. Found by the constant
+# (-8192.0 at 0x8210680C) and the sum stored back to the field it was read from. The clock's other cut, 0x82B0E8D4, only
+# runs in the engine's fixed-step mode, which the game doesn't use. src/hooks/tick_rest_hook.cpp keeps the rest for the
+# object's next frame. Safe: the ticks stay a whole number, no function reads the register again before it is written
+# anew, and over a second the sum differs from the game's own by less than one tick per frame.
+[[midasm_hook]]
+address = 0x82B0E9CC
+name = "TickRestHook"
+registers = ["f5", "r31"]
+
+[[midasm_hook]]
+address = 0x829B5EDC
+name = "TickRestHook"
+registers = ["f10", "r31"]
+
+[[midasm_hook]]
+address = 0x829BDBB8
+name = "TickRestHook"
+registers = ["f12", "r31"]
