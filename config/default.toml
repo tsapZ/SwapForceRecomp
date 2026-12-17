@@ -337,3 +337,23 @@ registers = ["f10", "r31"]
 address = 0x829BDBB8
 name = "TickRestHook"
 registers = ["f12", "r31"]
+
+# Havok puts a body to rest by how far it got in every 4th and 16th physics step, and the game does one step per frame:
+# above 30 FPS slowly turning things were stopped (Motleyville's big wheel, Core of Light #256). Both functions that
+# integrate bodies count the steps in the motion's byte +9: sub_82D52CF0 at 0x82D53884 (loaded into r11) and sub_82D53B08
+# at 0x82D54298 (into r10), each a branch target, so the hooks sit on the instruction after the load. The step's info (its
+# start, end and length at +0, +4 and +8) is the functions' r4, kept in r23 and r14 and written nowhere else in them.
+# Found with a write watch on the wheel's angular velocity (2026-12-17). src/hooks/physics_rest_hook.cpp lets the checks
+# run 30 times a second, as on the console. Safe: a skipped step goes where the game's own branch goes after three of four
+# counts (0x82D53A8C, 0x82D544B4), and both loaded registers are written anew there.
+[[midasm_hook]]
+address = 0x82D53888
+name = "PhysicsRestHook"
+registers = ["r23"]
+jump_address_on_true = 0x82D53A8C
+
+[[midasm_hook]]
+address = 0x82D5429C
+name = "PhysicsRestHook"
+registers = ["r14"]
+jump_address_on_true = 0x82D544B4

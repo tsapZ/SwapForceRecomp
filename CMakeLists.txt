@@ -71,6 +71,7 @@ set(SWAPFORCERECOMP_SOURCES
     src/hooks/frame_rate_hook.cpp
     src/hooks/fxaa_scale_hook.cpp
     src/hooks/newsworthy_hook.cpp
+    src/hooks/physics_rest_hook.cpp
     src/hooks/post_effects_hook.cpp
     src/hooks/scene_size_hook.cpp
     src/hooks/skip_talks_hook.cpp
