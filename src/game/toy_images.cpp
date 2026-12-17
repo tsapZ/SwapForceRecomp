@@ -299,7 +299,11 @@ class ToyImages {
         {"eSG_Spyro2011", 0}, {"eSG_Giants2012", 1}, {"eSG_Shapeshifters2013", 2}};
     static const std::unordered_map<std::string, uint32_t> kDecos = {
         {"Normal", 0}, {"Repose1", 1}, {"AlternateDeco", 2},
-        {"Legendary", 3}, {"Event", 4}, {"Repose2", 5}};
+        {"Legendary", 3}, {"Event", 4}, {"Repose2", 5},
+        // All LightCores (16 toys), and the Glow-in-the-Dark Fright Rider, which has a picture of its own. Missing
+        // until Core of Light #247: they showed the plain toy's picture. The names left out (TreasureHunt2012,
+        // TreasureHunt2013, GlitterSpectrum, StoneStatue) only name the plain toy's material.
+        {"LightDirect", 6}, {"GlowDark", 17}};
     for (size_t i = 0; i < toydata->size(); ++i) {
       std::string name = Lower(toydata->name(i));
       if (!EndsWith(name, ".igx")) continue;

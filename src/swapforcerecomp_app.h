@@ -221,7 +221,8 @@ class SwapforcerecompApp : public rex::ReXApp {
     skylanders::InstallPortal(skylanders::SharedFiguresDir(user_data_root()));
     // The figure pictures this game reads from the disc, also as files for the Core of Light
     // launcher's figure library (Documents\Skylanders\Pictures\Swap Force).
-    skylanders::StartFigurePictureCache(skylanders::SharedPicturesDir(user_data_root(), "Swap Force"));
+    // Version 2: the LightCores' own pictures (Core of Light #247).
+    skylanders::StartFigurePictureCache(skylanders::SharedPicturesDir(user_data_root(), "Swap Force"), 2);
     // And the title music, once (title_music.h).
     skylanders::StartTitleMusicExport(game_data_root(), TitleMusic(),
                                       skylanders::SharedPicturesDir(user_data_root(), "Swap Force"));
