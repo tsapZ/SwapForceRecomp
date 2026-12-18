@@ -285,38 +285,7 @@ SettingsPage GraphicsPage() {
        "Aus: auf die Fensterbreite gestreckt.\n"
        "\n"
        "Wenn das an ist, l\xC3\xA4sst die Abdunklung im Pausenmen\xC3\xBC rechts einen Streifen frei."});
-  return page;
-}
-
-SettingsPage FrameRatePage() {
-  SettingsPage page{"Frame rate", "Bildrate", {}};
-  // One frame rate row as in the other games (the owner, 2026-10-24: the separate "60 FPS und mehr"
-  // switch was confusing). present_interval stays 1 (the app header), so the limit alone sets the
-  // rate; 30 is the console's rate.
-  page.settings.push_back(
-      {"frame_rate_limit", "Frame rate", "Bildrate",
-       "The game was made for 30 FPS and keeps its normal speed at higher rates.\n"
-       "Best: your screen's refresh rate. If your PC can't reach it, the game simply runs as "
-       "fast as it can.",
-       "Das Spiel ist f\xC3\xBCr 30 FPS gemacht und l\xC3\xA4uft auch mit mehr FPS normal schnell.\n"
-       "Am besten: die Bildwiederholrate deines Bildschirms. Schafft dein PC das nicht, l\xC3\xA4uft "
-       "das Spiel einfach so schnell, wie er kann.",
-       {{"30", "30 (as on the console)", "30 (wie auf der Konsole)"},
-        {"60", "60", "60"},
-        {"120", "120", "120"},
-        {"144", "144", "144"},
-        {"165", "165", "165"},
-        {"200", "200", "200"},
-        {"240", "240", "240"}}});
-  page.settings.push_back({"vsync", "VSync", "VSync",
-                           "Waits for the screen before showing a frame.\n"
-                           "On: the picture never tears in two when the camera moves.\n"
-                           "Off: reacts a tiny bit faster but may tear; with a FreeSync or G-Sync screen it follows "
-                           "the game's frame rate instead.",
-                           "Wartet vor jedem Bild auf den Bildschirm.\n"
-                           "An: Das Bild rei\xC3\x9Ft bei Kamerabewegungen nie in zwei Teile.\n"
-                           "Aus: reagiert minimal schneller, kann aber rei\xC3\x9F" "en; mit einem FreeSync- "
-                           "oder G-Sync-Bildschirm folgt er dann der Bildrate des Spiels."});
+  // For the few who need them: how the game is drawn, and on what.
   page.settings.push_back(
       {"render_target_path_d3d12", "Render path", "Renderpfad",
        "How the Xbox 360's graphics memory is emulated.\n"
@@ -356,6 +325,39 @@ SettingsPage FrameRatePage() {
        {{"any", "Automatic (D3D12)", "Automatisch (D3D12)"}, {"d3d12", "D3D12", "D3D12"},
         {"vulkan", "Vulkan", "Vulkan"},
         {"native", "Native Vulkan (experimental)", "Natives Vulkan (experimentell)"}}});
+  return page;
+}
+
+SettingsPage FrameRatePage() {
+  SettingsPage page{"Frame rate", "Bildrate", {}};
+  // One frame rate row as in the other games (the owner, 2026-10-24: the separate "60 FPS und mehr"
+  // switch was confusing). present_interval stays 1 (the app header), so the limit alone sets the
+  // rate; 30 is the console's rate.
+  page.settings.push_back(
+      {"frame_rate_limit", "Frame rate limit", "Bildraten-Limit",
+       "The game was made for 30 FPS and keeps its normal speed at higher rates.\n"
+       "Best: your screen's refresh rate. If your PC can't reach it, the game simply runs as "
+       "fast as it can.",
+       "Das Spiel ist f\xC3\xBCr 30 FPS gemacht und l\xC3\xA4uft auch mit mehr FPS normal schnell.\n"
+       "Am besten: die Bildwiederholrate deines Bildschirms. Schafft dein PC das nicht, l\xC3\xA4uft "
+       "das Spiel einfach so schnell, wie er kann.",
+       {{"30", "30 (as on the console)", "30 (wie auf der Konsole)"},
+        {"60", "60", "60"},
+        {"120", "120", "120"},
+        {"144", "144", "144"},
+        {"165", "165", "165"},
+        {"200", "200", "200"},
+        {"240", "240", "240"}}});
+  page.settings.push_back({"vsync", "VSync", "VSync",
+                           "Waits for the screen before showing a frame.\n"
+                           "On: the picture never tears in two when the camera moves.\n"
+                           "Off: reacts a tiny bit faster but may tear; with a FreeSync or G-Sync screen it follows "
+                           "the game's frame rate instead.",
+                           "Wartet vor jedem Bild auf den Bildschirm.\n"
+                           "An: Das Bild rei\xC3\x9Ft bei Kamerabewegungen nie in zwei Teile.\n"
+                           "Aus: reagiert minimal schneller, kann aber rei\xC3\x9F" "en; mit einem FreeSync- "
+                           "oder G-Sync-Bildschirm folgt er dann der Bildrate des Spiels."});
+  skylanders::AddFrameRateDisplay(page);
   return page;
 }
 
@@ -399,7 +401,8 @@ SettingsPage GamePage() {
                            "Skips the long movie at the start of a new game.",
                            "\xC3\x9C" "berspringt den langen Film beim Start eines neuen Spiels."});
   // hooks/skip_talks_hook.cpp: the scripts' "may this scene be skipped" answered yes, B shown as Y in a scene.
-  page.settings.push_back({"skip_talks", "Skip talks", "Gespr\xC3\xA4" "che \xC3\xBC" "berspringen",
+  page.settings.push_back({"skip_talks", "Let B skip every talk",
+                           "Gespr\xC3\xA4" "che mit B \xC3\xBC" "berspringbar",
                            "B or Y skips every cutscene in the levels, also the ones the game only lets "
                            "you skip when you play a level again. Nothing is skipped without a press.",
                            "B oder Y \xC3\xBC" "berspringt jede Zwischensequenz in den Leveln, auch die, die "
@@ -542,7 +545,7 @@ SettingsPage ControlsPage() {
   page.settings.push_back(skylanders::PlayerMenuSetting());
   page.settings.push_back(ButtonSetting(
       "settings_menu_buttons", "Settings menu", "Einstellungsmen\xC3\xBC",
-      "Opens this menu (keyboard: F4).", "\xC3\x96" "ffnet dieses Men\xC3\xBC (Tastatur: F4).",
+      "Opens this menu (keyboard: F4). With Back+X, Quick swap has no button.", "\xC3\x96" "ffnet dieses Men\xC3\xBC (Tastatur: F4). Mit Back+X hat der Schnelltausch keine Taste.",
       {{"back+rb", "Back+RB", "Back+RB"}, {"back+x", "Back+X", "Back+X"}}));
   // No "Aus" here (it was until 2026-10-23): with it a controller could no longer open this
   // menu, nor its Erfolge or Spiel beenden.
@@ -610,8 +613,8 @@ std::vector<SettingsPage> BuildSettingsPages(std::function<void()> open_all_sett
                                      ControlsPage(), ExtrasPage(), skylanders::ModsPage("swapforce")};
   SettingsPage advanced{"Advanced", "Erweitert", {}};
   Setting all;
-  all.en = "All settings (developers, keyboard and mouse)";
-  all.de = "Alle Einstellungen (Entwickler, Tastatur und Maus)";
+  all.en = "All settings (for developers)";
+  all.de = "Alle Einstellungen (f\xC3\xBCr Entwickler)";
   all.help_en =
       "The SDK's full list of every setting (F10). Its \"Save to config\" button rewrites the "
       "whole settings file and drops its comments; this menu saves only what you change.";
