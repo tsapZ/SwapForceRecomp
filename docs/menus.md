@@ -14,7 +14,7 @@ input from the game while they are open.
 | Achievements | F4 > Game > Achievements | F7 | `bind_achievements` |
 | Report a problem: keeps the picture of the moment and the kind of problem (and a few typed words) in `logs\problem-<date>.txt` / `.png`; Core of Light's report takes them along | F4 > Game > "Report a problem" | | |
 | Quit or restart the game (both ask first, "No" chosen) | F4 > Game > "Quit the game" / "Restart the game" | Alt+F4 | |
-| All settings (developer list of the SDK) | from the settings menu, last page | F10 | `bind_settings` |
+| All settings (developer list of the SDK) | from the settings menu, last page | F11 | `bind_settings` |
 | Debug overlay (FPS) | | F3 | `bind_debug_overlay` |
 | Portal developer tools | | F8 | `bind_portal_overlay` |
 
@@ -79,7 +79,7 @@ See [portal.md](portal.md#player-menu-l3--r3--f9).
   button does in the game (`pad_map_a` ... `pad_map_rs`, e.g. a shoulder button doing B's job) and
   how strongly each player's controller vibrates (`pad_rumble_p1` / `_p2`, 10 % steps, the
   controller buzzes at each change; SwapForceRecomp #71, #73).
-- **Advanced:** opens the SDK's list of every setting (F10).
+- **Advanced:** opens the SDK's list of every setting (F11).
 
 LB / RB or LT / RT switch the page, up / down pick a setting, left / right (or A) change it, B or
 Start close. The right side explains the setting and lists its choices. A change applies at once
