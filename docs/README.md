@@ -4,6 +4,7 @@ This folder is the project wiki. Pages, roughly in reading order:
 
 | Page | What it covers |
 |---|---|
+| [settings.md](settings.md) | Every setting of the game: what it does, how it starts, what fits which PC |
 | [roadmap.md](roadmap.md) | Phases 0 to 5: goals, done criteria, risks |
 | [STATUS.md](STATUS.md) | What works right now; updated at the end of every session |
 | [game/swap-force.md](game/swap-force.md) | The game, the target dump, how it differs from Giants, open questions |
