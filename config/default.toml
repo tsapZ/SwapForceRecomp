@@ -140,11 +140,13 @@ registers = ["r9", "r11"]
 # intro the game's way (sub_829AA900 sets state 11 and gives the camera back). Found with a write
 # watch on the state field for 11: sub_829AA900 <- sub_829BFA10 <- sub_829BFFF8.
 # src/hooks/figure_intro_hook.cpp shortens f30 to figure_intro_seconds (0, the default, leaves it);
-# f30 is saved by the function and not read after this comparison, f0 is only read.
+# f30 is saved by the function and not read after this comparison, f0 is only read. r29 is the magic
+# moment (r3 at the entry): the hook reads its player (+0x148) and shortens only once that player has a
+# character, else sub_829BFA10 asks for a Skylander again (Core of Light #272).
 [[midasm_hook]]
 address = 0x829C0114
 name = "FigureIntroLengthHook"
-registers = ["f0", "f30"]
+registers = ["f0", "f30", "r29"]
 
 # 0x82A4A828 is CPlayerJumpComponent's per-frame "stuck while falling" check: a falling player who
 # moved less than CPlayerSystemData._stuckFallingDistanceThreshold (+0x5C) since the last frame

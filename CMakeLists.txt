@@ -79,6 +79,7 @@ set(SWAPFORCERECOMP_SOURCES
     src/hooks/tick_rest_hook.cpp
     src/hooks/ultrawide_hook.cpp
     src/hooks/where_hook.cpp
+    src/hooks/player_place_hook.cpp
     src/localization.cpp
     src/settings_pages.cpp
 )

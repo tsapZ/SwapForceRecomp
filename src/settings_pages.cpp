@@ -404,10 +404,12 @@ SettingsPage GamePage() {
   page.settings.push_back({"skip_talks", "Let B skip every talk",
                            "Gespr\xC3\xA4" "che mit B \xC3\xBC" "berspringbar",
                            "B or Y skips every cutscene in the levels, also the ones the game only lets "
-                           "you skip when you play a level again. Nothing is skipped without a press.",
+                           "you skip when you play a level again, and B ends every talk. Nothing is skipped "
+                           "without a press.",
                            "B oder Y \xC3\xBC" "berspringt jede Zwischensequenz in den Leveln, auch die, die "
                            "das Spiel sonst erst beim erneuten Spielen eines Levels \xC3\xBC" "berspringen "
-                           "l\xC3\xA4" "sst. Ohne Tastendruck wird nichts \xC3\xBC" "bersprungen."});
+                           "l\xC3\xA4" "sst, und B beendet jedes Gespr\xC3\xA4" "ch. Ohne Tastendruck "
+                           "wird nichts \xC3\xBC" "bersprungen."});
   page.settings.push_back(
       {"figure_intro_seconds", "Skylander intro", "Skylander-Vorstellung",
        "When a Skylander comes onto the portal, the game shows it with its name and catchphrase "
@@ -469,6 +471,20 @@ SettingsPage PortalPage() {
        "Aus: Dein Skylander bleibt auf dem Portal und das Spiel pausiert.\n"
        "Ein: Dein Skylander kommt herunter, als h\xC3\xA4ttest du die Figur abgenommen, und das Spiel zeigt "
        "seinen eigenen Portal-Bildschirm. Beim Schlie\xC3\x9F" "en des Men\xC3\xBCs kommt er wieder drauf."});
+  page.settings.push_back(
+      {"portal_menu_classic", "Classic menus", "Klassische Men\xC3\xBCs",
+       "How the portal menu, these settings and the other menus on F4 look.\n"
+       "Off: in the portal menu a column per element, and the chosen Skylander stands in a stone portal.\n"
+       "On: the earlier look, framed cards with names, one element at a time.",
+       "Wie das Portal-Men\xC3\xBC, diese Einstellungen und die anderen Men\xC3\xBCs unter F4 aussehen.\n"
+       "Aus: im Portal-Men\xC3\xBC eine Spalte je Element, der gew\xC3\xA4hlte Skylander steht in einem Steinportal.\n"
+       "Ein: die fr\xC3\xBChere Ansicht, gerahmte Karten mit Namen, ein Element nach dem anderen."});
+  page.settings.push_back(
+      {"portal_menu_animations", "Menu animations", "Men\xC3\xBC-Animationen",
+       "The moving light of the portal in the portal menu.\n"
+       "Off: it stands still. The menu costs next to no speed either way.",
+       "Das bewegte Licht des Portals im Portal-Men\xC3\xBC.\n"
+       "Aus: Es steht still. Das Men\xC3\xBC kostet so oder so kaum Leistung."});
   page.settings.push_back(
       {"portal_menu_owned_only", "Only my figures", "Nur eigene Figuren",
        "The portal menu lists only the figures you have a figure file for, in "
@@ -543,6 +559,7 @@ SettingsPage ControlsPage() {
       "Stellt den Skylander, den du vorher gespielt hast, wieder aufs Portal, ohne das "
       "Portal-Men\xC3\xBC zu \xC3\xB6" "ffnen; ein zweiter Druck tauscht zur\xC3\xBC" "ck (Tastatur: F2).",
       {{"back+x", "Back+X", "Back+X"}, {"", "Off", "Aus"}}));
+  skylanders::AddSwapWheelSettings(page);  // Core of Light #280
   page.settings.push_back(ButtonSetting(
       "player_menu_buttons", "Player menu", "Spieler-Men\xC3\xBC",
       "Opens the player menu: which controller plays as which player (keyboard: F9).",
