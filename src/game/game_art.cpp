@@ -513,6 +513,13 @@ class GameArt {
       }
       return nullptr;
     }
+    if (kind == "kind" && what == "swapper") {
+      // The Swap Zones' symbol, a gold S of two arrows on a dark hexagon: the menu's small mark on the Swappers.
+      const IgaArchive* pak = Pak("collectibleicons");
+      if (!pak) return nullptr;
+      auto index = FindFile(*pak, "textures\\juicestandard_swapzonesymbol_10.igz");
+      return index ? DecodeUiIcon(*pak, *index) : nullptr;
+    }
     if (kind == "ui" && what == "gold") {
       // The HUD's coin next to the gold amount: a texture file of its own in the HUD's archive.
       const IgaArchive* pak = Pak("juicedomain_permanent");
