@@ -30,6 +30,7 @@
 #include <rex/ppc/context.h>
 
 #include "dev/where.h"
+#include "portal_rex/player_places.h"
 #include "portal/vv_save.h"
 #include "portal_rex/portal_menu.h"
 #include "portal_rex/run_rules.h"
@@ -188,6 +189,10 @@ void InstallWhere(const std::filesystem::path& user_data_root) {
 
 }  // namespace swapforcerecomp
 
+// The swap wheel over the Skylander (player_place_hook.cpp, Core of Light #280): a point over his head, about his height above
+// the place at his feet.
+constexpr float kOverHead = 150.0f;
+
 extern "C" void __imp__sub_82A4A828(PPCContext& __restrict ctx, uint8_t* base);
 
 REX_HOOK_RAW(sub_82A4A828) {
@@ -198,6 +203,11 @@ REX_HOOK_RAW(sub_82A4A828) {
     if (GuestPointer(entity)) {
       skylanders::dev::ReportPlayerFrame(component, LoadFloat(base, entity + 40), LoadFloat(base, entity + 44),
                                          LoadFloat(base, entity + 48), false);
+      // +1032 is the player's number (sub_829A0F48 compares it with the players' list): 0 player 1, 1 player 2.
+      if (skylanders::PlayerPlacesWanted()) {
+        skylanders::NotePlayerPlace(Load32(base, entity + 1032), LoadFloat(base, entity + 40), LoadFloat(base, entity + 44),
+                                    LoadFloat(base, entity + 48) + kOverHead);
+      }
     }
   }
 #if defined(SKYLANDERS_DEVKIT)

@@ -36,6 +36,7 @@
 #include "localization.h"
 #include "portal_rex/achievements_ui.h"
 #include "portal_rex/discord_presence.h"
+#include "portal_rex/player_places.h"
 #include "portal_rex/portal_menu.h"
 #include "portal_rex/portal_menu_input.h"
 #include "portal_rex/player_menu.h"
@@ -322,6 +323,8 @@ class SwapforcerecompApp : public rex::ReXApp {
 
   void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
     skylanders::RegisterPortalMenu(drawer, &app_context(), immediate_drawer());
+    // The swap wheel over the Skylander: src/hooks/player_place_hook.cpp tells where it is (Core of Light #280).
+    skylanders::UsePlayerPlaces();
     // The Skylander stays on while the portal menu is open and comes off only when another Skylander is picked: lifted
     // at the menu's start, a magic item swap put it back on and the game played its arrival again (Core of Light
     // #249). The game pauses behind the menu instead (its own pause menu, Start; B before a swap), as in Giants.
