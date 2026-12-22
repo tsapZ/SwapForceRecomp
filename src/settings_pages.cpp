@@ -404,10 +404,12 @@ SettingsPage GamePage() {
   page.settings.push_back({"skip_talks", "Let B skip every talk",
                            "Gespr\xC3\xA4" "che mit B \xC3\xBC" "berspringbar",
                            "B or Y skips every cutscene in the levels, also the ones the game only lets "
-                           "you skip when you play a level again. Nothing is skipped without a press.",
+                           "you skip when you play a level again, and B ends every talk. Nothing is skipped "
+                           "without a press.",
                            "B oder Y \xC3\xBC" "berspringt jede Zwischensequenz in den Leveln, auch die, die "
                            "das Spiel sonst erst beim erneuten Spielen eines Levels \xC3\xBC" "berspringen "
-                           "l\xC3\xA4" "sst. Ohne Tastendruck wird nichts \xC3\xBC" "bersprungen."});
+                           "l\xC3\xA4" "sst, und B beendet jedes Gespr\xC3\xA4" "ch. Ohne Tastendruck "
+                           "wird nichts \xC3\xBC" "bersprungen."});
   page.settings.push_back(
       {"figure_intro_seconds", "Skylander intro", "Skylander-Vorstellung",
        "When a Skylander comes onto the portal, the game shows it with its name and catchphrase "
