@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include <mutex>
 #include <regex>
 #include <span>
 #include <string>
@@ -136,14 +137,29 @@ const std::vector<std::string_view> kGemOrder = {
     "Puffer",  "Reaper", "Scorpion",   "Shaman",    "Sungirl", "Swordfish", "TopsyDerby", "Windup",
 };
 
+bool StoryLevel(const std::string& zone) {
+  return std::find(kStoryLevels.begin(), kStoryLevels.end(), zone) != kStoryLevels.end() ||
+         std::find(kAlsoLevels.begin(), kAlsoLevels.end(), zone) != kAlsoLevels.end();
+}
+
+// The level whose end the game itself has just reported (sub_82A280E8 below), so the save's report of the same end stays quiet.
+std::mutex g_ended_mutex;
+std::string g_ended;
+
+bool JustEnded(const std::string& zone) {
+  std::lock_guard lock(g_ended_mutex);
+  if (g_ended != zone) return false;
+  g_ended.clear();
+  return true;
+}
+
 // The story levels finished between two versions of a slot save, told to the run, and the Soul Gems
 // found between them (the run's names, as the Soul Gem movies give them).
 std::vector<std::string> SaveFinds(std::span<const uint8_t> before, std::span<const uint8_t> after) {
   for (const std::string& zone : skylanders::portal::VvZonesFinished(before, after, kFinishedField)) {
-    const bool story = std::find(kStoryLevels.begin(), kStoryLevels.end(), zone) != kStoryLevels.end() ||
-                       std::find(kAlsoLevels.begin(), kAlsoLevels.end(), zone) != kAlsoLevels.end();
+    const bool story = StoryLevel(zone);
     REXLOG_INFO("Level finished (the save): {}{}", zone, story ? "" : " (not a story level)");
-    if (story) skylanders::LevelFinished(zone);
+    if (story && !JustEnded(zone)) skylanders::LevelFinished(zone);
   }
   std::vector<std::string> gems;
   for (const uint32_t place :
@@ -188,6 +204,24 @@ void InstallWhere(const std::filesystem::path& user_data_root) {
 }
 
 }  // namespace swapforcerecomp
+
+// A level's end, every time (Core of Light #263): the save above only shows a level's first finish, so a run on a save that has
+// the level already never got its reward. sub_82A280E8 is the game's handler for COpenResultsScreenMessage (registered in
+// sub_82A2EF20, the class at 0x831303A4): it makes the results screen's message and sends CLevelCompleteMessage. Found 2026-12-23
+// by who sends that message. Only looks, then the game's own code runs.
+extern "C" void __imp__sub_82A280E8(PPCContext& __restrict ctx, uint8_t* base);
+
+REX_HOOK_RAW(sub_82A280E8) {
+  std::string level = skylanders::dev::CurrentLevel();
+  const bool story = StoryLevel(level);
+  REXLOG_INFO("Level finished: {}{}", level, story ? "" : " (not a story level)");
+  if (story) {
+    skylanders::LevelFinished(level);
+    std::lock_guard lock(g_ended_mutex);
+    g_ended = std::move(level);
+  }
+  __imp__sub_82A280E8(ctx, base);
+}
 
 // The swap wheel over the Skylander (player_place_hook.cpp, Core of Light #280): a point over his head, about his height above
 // the place at his feet.
