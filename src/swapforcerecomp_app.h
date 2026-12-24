@@ -27,6 +27,7 @@
 #include "dev/write_watch.h"
 #include "game/magic_moment_watch.h"
 #include "dev/gpu_diagnostics.h"
+#include "hooks/gem_mark_hook.h"
 #include "hooks/ultrawide_hook.h"
 #include "hooks/where_hook.h"
 #include "game/game_art.h"
@@ -300,7 +301,10 @@ class SwapforcerecompApp : public rex::ReXApp {
 #endif
     if (font) ImGui::GetIO().FontDefault = font;
     // The menus' titles and text in the game's own fonts (its ProximaNova bitmap fonts, #54).
-    skylanders::SetGameFonts(swapforcerecomp::LoadGameFonts(game_data_root_));
+    const skylanders::GameFonts fonts = swapforcerecomp::LoadGameFonts(game_data_root_);
+    // And the question mark for the Soul Gems while they bring random Skylanders.
+    swapforcerecomp::InstallGemMark(fonts);
+    skylanders::SetGameFonts(fonts);
     skylanders::AddPortalMenuFonts(atlas);
   }
 
