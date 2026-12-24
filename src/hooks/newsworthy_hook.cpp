@@ -25,14 +25,20 @@
 //     which would read through a null pointer offline.
 //
 // Here (motd_offline, on by default) sub_82A81E40 runs as recompiled, and then, when there is no
-// downloaded message, about once a second: if the player is in Woodburrow (the game's own check),
-// the same message is sent the same way as sub_82A78838 sends it. sub_82A27FC0 does nothing when
+// downloaded message, once per level start as in the original (sub_829B40A0 asks for it through
+// sub_82A732C0) and once more some seconds later, in case the signpost was not in yet: if the player
+// is in Woodburrow (the game's own check), the same message is sent the same way as sub_82A78838
+// sends it. Never as a steady repeat: every message builds the signpost's interaction anew
+// (common.vvl, InteractionSequenceComponent.OnMessage) and restarts its wait of 1.0 s
+// (DelayToReactivate), so the message every 60 frames this hook sent until 2026-12-24 kept the
+// signpost shut at 60 FPS and above. sub_82A27FC0 does nothing when
 // there is no message (no screen to show; the accolade is the messenger's, not the screen's). With
 // a real download (never, unless the servers came back) everything runs as recompiled. Found
 // 2026-10-23 by following achievement 48 back from XGIUserWriteAchievements through the accolade
 // data, and the message types (metadata 0x831280B0 / 0x83131F98) to their only sender; the calls
 // are the game's own, on its own thread, in the order the game makes them.
 
+#include <chrono>
 #include <cstdint>
 
 #include <rex/cvar.h>
@@ -47,6 +53,7 @@ REXCVAR_DEFINE_BOOL(motd_offline, true, "Game",
 
 REX_EXTERN(__imp__sub_82A81E40);  // the MOTD manager's update (original)
 REX_EXTERN(__imp__sub_82A27FC0);  // the MOTD screen (original)
+REX_EXTERN(__imp__sub_82A732C0);  // a level starts: look at the message again (original)
 REX_EXTERN(sub_82862D08);         // the current level
 REX_EXTERN(sub_829EAC28);         // whether it is Woodburrow (the update's own gate)
 REX_EXTERN(sub_823E0B48);         // the message pool of the object at 0x830E7B6C
@@ -72,22 +79,34 @@ void OwnFrame(rex::CallFrame& frame, uint8_t* base) {
   rex::memory::store_and_swap<uint32_t>(base + frame.ctx.r1.u32, caller);
 }
 
+// Messages still to send since the level started, and when the next one is due.
+constexpr auto kSecondLook = std::chrono::seconds(8);
+int g_to_send = 0;
+std::chrono::steady_clock::time_point g_due;
+
 }  // namespace
+
+REX_HOOK_RAW(sub_82A732C0) {
+  __imp__sub_82A732C0(ctx, base);
+  g_to_send = 2;
+  g_due = {};
+}
 
 REX_HOOK_RAW(sub_82A81E40) {
   const uint32_t x = ctx.r3.u32;
   __imp__sub_82A81E40(ctx, base);
   if (!REXCVAR_GET(motd_offline) || !x || Load32(base, x + 8) != 0) return;
-  // About once a second at 60 FPS (the online game sends it once per download; the signpost only
-  // needs it before it is used, and a level change ends any earlier one).
-  static uint32_t frames = 0;
-  if (++frames % 60 != 0) return;
+  if (g_to_send == 0) return;
+  const auto now = std::chrono::steady_clock::now();
+  if (now < g_due) return;
   rex::CallFrame frame(ctx);
   OwnFrame(frame, base);
   PPCContext& c = frame.ctx;
   sub_82862D08(c, base);
   sub_829EAC28(c, base);
   if ((c.r3.u32 & 0xFF) == 0) return;  // not in Woodburrow
+  --g_to_send;
+  g_due = now + kSecondLook;
   static bool logged = false;
   if (!logged) {
     logged = true;
