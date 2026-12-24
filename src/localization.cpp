@@ -136,15 +136,16 @@ void ApplyLanguageSetting() {
     setting = SystemLanguage();
     REXLOG_INFO("Language: auto, from the Windows display language");
   }
-  // Dutch isn't an Xbox 360 language id: the Skylanders games take Dutch from the console's country
-  // (language English, country the Netherlands), as Spyro's Adventure does (CoL #68, checked there
-  // 2026-11-09). A country set directly (--user_country) stays.
+  // Dutch is Xbox 360 language 16 here, as in SuperChargers: sub_823EFC68 turns 16 into the game's own id 5.
+  // English with the country NL, which Spyro's Adventure wants (CoL #68), does not work: sub_82B14E38 looks
+  // the country up only for DK and FI and else takes the disc's first language (read 2026-12-24, after a
+  // player's report on Discord). A country set directly (--user_country) stays.
   if (setting == "dutch") {
-    REXCVAR_SET(user_language, 1u);
+    REXCVAR_SET(user_language, 16u);
     if (!rex::cvar::HasNonDefaultValue("user_country")) {
       REXCVAR_SET(user_country, 74u);  // XC_COUNTRY_NL
     }
-    REXLOG_INFO("Language: dutch (English with the country {})", REXCVAR_GET(user_country));
+    REXLOG_INFO("Language: dutch (language 16, country {})", REXCVAR_GET(user_country));
     return;
   }
   if (auto c = kCountries.find(setting); c != kCountries.end() &&
