@@ -57,23 +57,16 @@ See [portal.md](portal.md#player-menu-l3--r3--f9).
 `portal_rex/settings_menu.cpp` draws the menu; the app describes its pages in
 `src/settings_pages.cpp`:
 
-- **Graphics:** preset (As on the console: 1x without sharpening, 30 FPS, #72; Performance: scale 1 + FSR, no native 3D picture; Quality: scale 2 + Automatic sharpening + native
-  3D picture, recommended; Best: scale 3, the same), internal resolution (`resolution_scale`), the native 3D picture (`scene_size`, on), sharpening (`present_effect`, Automatic: CAS, FSR 1 when enlarging), texture
-  filtering (`anisotropic_override`), HD textures on or off (`hd_textures`, with a pack installed), the game's own edge smoothing kept sharp
-  (`fxaa_follow_resolution_scale`, on), extra edge smoothing (`swap_post_effect`, with the warning
-  from #45), glow (`bloom_strength`: off, weak, as in the game, strong), motion blur
-  (`motion_blur_strength`: off by default, half, as in the game), native 3D picture
-  (`scene_size`: off = 1040x620 like the Xbox 360, or 1280x720; experimental, D3D12, restart),
+- **Graphics:** preset (As on the console: 1x without sharpening, 30 FPS, #72; Performance: scale 1 + FSR, base resolution Original; Quality: scale 2 + Automatic sharpening + base resolution Full, recommended; Best: scale 3, the same), resolution (`resolution_scale`), the base resolution (`scene_size`, Full), sharpening (`present_effect`, Automatic: CAS, FSR 1 when enlarging), distance sharpness (`anisotropic_override`), HD textures on or off (`hd_textures`, with a pack installed), crisp edges (`fxaa_follow_resolution_scale`, on), extra smooth edges (`swap_post_effect`, with the warning
+  from #45), glow (`bloom_strength`: off, weak, original, strong), motion blur
+  (`motion_blur_strength`: off by default, reduced, original), base resolution (`scene_size`: Original = 1040x620 like the Xbox 360, Full = 1280x720; D3D12, restart),
   fullscreen, the screen it opens on (`monitor`), window size (`resolution`).
 - **Frame rate:** 60 FPS and more (`present_interval`), frame rate limit (`frame_rate_limit`),
-  VSync, render path (`render_target_path_d3d12`), graphics card (`d3d12_adapter`), graphics
-  interface (`gpu_backend`: automatic = D3D12, D3D12, Vulkan).
+  VSync, graphics accuracy (`render_target_path_d3d12`), graphics card (`d3d12_adapter`), DirectX or Vulkan (`gpu_backend`).
 - **Game:** language (Automatic, and those the disc has: English and German on the European disc;
-  Swedish, Norwegian, Danish and Finnish expected on the Nordic one, not tried yet), skip the logo movies, skip the
-  opening movie, Nightmare from the start (`nightmare_from_start`; SwapForceRecomp #74: the
+  Swedish, Norwegian, Danish and Finnish expected on the Nordic one, not tried yet), skip logos, skip intro movie, unlock Nightmare mode (`nightmare_from_start`; SwapForceRecomp #74: the
   hardest difficulty without finishing Story Mode first, the save itself unchanged).
-- **Portal:** virtual / USB / none (`portal_mode`), the portal menu opening by itself, only my
-  figures.
+- **Portal:** virtual / USB / none (`portal_mode`), open menu automatically, show show only my figures.
 - **Controls:** an overview, then the menu buttons: portal menu (`portal_menu_open_buttons`),
   the portal overview (`portal_item_off_buttons`), player menu (`player_menu_buttons`),
   settings menu (`settings_menu_buttons`), each with a few choices that don't clash and "off";
@@ -81,8 +74,8 @@ See [portal.md](portal.md#player-menu-l3--r3--f9).
   panel shows the chosen buttons on the game's own Xbox 360 controller picture (its Controls
   screen's, with the callout lines painted out), a coloured ring per entry; the overview shows
   every menu's buttons at once. The buttons count for every controller and apply at once.
-- **Extras:** Nightmare from the start (`nightmare_from_start`, off; the save isn't changed);
-  no health loss (`cheat_no_health_loss`, off; a cheat: achievements don't
+- **Extras:** unlock Nightmare mode (`nightmare_from_start`, off; the save isn't changed);
+  invincible (`cheat_no_health_loss`, off; a cheat: achievements don't
   unlock while it's on; the game's own god mode, only the players' Skylanders are spared).
 - **Keyboard, Controller:** the keyboard's key for each controller button; what each controller
   button does in the game (`pad_map_a` ... `pad_map_rs`, e.g. a shoulder button doing B's job) and
