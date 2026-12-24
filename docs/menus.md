@@ -66,7 +66,7 @@ See [portal.md](portal.md#player-menu-l3--r3--f9).
 - **Game:** language (Automatic, and those the disc has: English and German on the European disc;
   Swedish, Norwegian, Danish and Finnish expected on the Nordic one, not tried yet), skip logos, skip intro movie, unlock Nightmare mode (`nightmare_from_start`; SwapForceRecomp #74: the
   hardest difficulty without finishing Story Mode first, the save itself unchanged).
-- **Portal:** virtual / USB / none (`portal_mode`), open menu automatically, show only my figures, *Shared progress* (`portal_shared_progress`, off: all versions of a Skylander have the same level, gold and upgrades).
+- **Portal:** virtual / USB / none (`portal_mode`), open menu automatically, show only my figures, *Shared progress* (`portal_shared_progress`, off: all versions of a Skylander have the same level, gold and upgrades; while it is on, don't swap or sync the figure files by hand, restoring a backup in the menu or in Core of Light is safe).
 - **Controls:** an overview, then the menu buttons: portal menu (`portal_menu_open_buttons`),
   the portal overview (`portal_item_off_buttons`), player menu (`player_menu_buttons`),
   settings menu (`settings_menu_buttons`), each with a few choices that don't clash and "off";
