@@ -111,7 +111,7 @@ SettingsPage GraphicsPage() {
                 "How large the game draws its 3D world, before \"Resolution\" makes it larger.\n"
                 "Low: softer, for weak PCs.\n"
                 "Original: as on the Xbox 360, a bit soft.\n"
-                "Full: sharper at every step of it.\n"
+                "Full: sharper at every step of \"Resolution\".\n"
                 "\n"
                 "Full costs about a fifth of the frame rate at 2x and almost nothing at 1x. Only works with DirectX "
                 "12.",
@@ -392,8 +392,8 @@ SettingsPage GamePage() {
   // hooks/skip_talks_hook.cpp: the scripts' "may this scene be skipped" answered yes, B shown as Y in a scene.
   page.settings.push_back({"skip_talks", "Skip dialogue with B",
                            "Dialoge mit B \xC3\xBC" "berspringen",
-                           "B or Y skips every cutscene in the levels, also the ones the game only lets "
-                           "you skip when you play a level again, and B ends every talk. Nothing is skipped "
+                           "B or Y skips every cutscene in the levels, even those the game only lets "
+                           "you skip when you play a level again, and B skips all dialogue. Nothing is skipped "
                            "without a press.",
                            "B oder Y \xC3\xBC" "berspringt jede Zwischensequenz in den Leveln, auch die, die "
                            "das Spiel sonst erst beim erneuten Spielen eines Levels \xC3\xBC" "berspringen "
@@ -404,7 +404,7 @@ SettingsPage GamePage() {
        "When a Skylander comes onto the portal, the game shows it with its name and catchphrase before you can "
        "play.\n"
        "Original: about 4 seconds.\n"
-       "Short: 1.5 seconds, the figure change is about 2.5 seconds quicker.",
+       "Short: 1.5 seconds. Changing figures is about 2.5 seconds quicker.",
        "Wenn ein Skylander aufs Portal kommt, zeigt ihn das Spiel mit Namen und Spruch, bevor man "
        "spielen kann.\n"
        "Wie im Spiel: etwa 4 Sekunden.\n"
@@ -422,10 +422,10 @@ SettingsPage PortalPage() {
   SettingsPage page{"Portal", "Portal", {}};
   Setting mode{"portal_mode", "Portal", "Portal",
                "Where the figures come from.\n"
-               "Automatic: the portal menu (Xbox button) puts figures on, and a real Portal of Power works as soon "
-               "as it's plugged in, for the figures you have and the ones you don't.\n"
+               "Automatic: the portal menu (Xbox button) has every figure, and a real Portal of Power works too as "
+               "soon as it's plugged in.\n"
                "Virtual: only the menu; a real portal is ignored.\n"
-               "Real portal only: no menu, also the ones from Spyro's Adventure and Giants.\n"
+               "Real portal only: no menu. Portals from Spyro's Adventure and Giants work too.\n"
                "None: no portal at all.\n"
                "\n"
                "Real figures are backed up in figures\\real before the game writes to them.",
@@ -581,7 +581,7 @@ SettingsPage ControlsPage() {
        "Play with the keyboard as a controller.", "Mit der Tastatur als Controller spielen."});
   Setting keyboard_player{
       "keyboard_player", "Keyboard plays as", "Tastatur spielt als",
-      "Which player the keyboard is. Controllers are assigned in the player menu (L3 + R3).",
+      "Which player the keyboard controls. Controllers are assigned in the player menu (L3 + R3).",
       "Welcher Spieler die Tastatur ist. Controller teilst du im Spieler-Men\xC3\xBC zu (L3 + R3).",
       {{"1", "Player 1", "Spieler 1"},
        {"2", "Player 2", "Spieler 2"}}};
