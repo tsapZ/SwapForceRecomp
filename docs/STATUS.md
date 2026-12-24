@@ -661,8 +661,8 @@ launcher's achievements screen.
   Checked: in Woodburrow (town state 1) the log says the signpost is enabled, and the game runs on
   as before. The signpost is only there from town state 4 on; using it is not tested yet (no save
   that far here).
-- **HD textures:** F4 > Grafik > HD-Texturen switches a pack off and on (skylanders-portal
-  7c1d8c8). Every texture of the disc can be read with the SDK's dump names, so a pack needs no
+- **HD textures:** `hd_textures = false` in the settings file switches a pack off (skylanders-portal
+  7c1d8c8; the row in F4 went away again). Every texture of the disc can be read with the SDK's dump names, so a pack needs no
   playing (#62).
 - **Swapper builder redone** (skylanders-portal b2e7d07): two picture grids, tops above bottoms,
   one column per element, Y for a character's versions; on a swapper in "Recent" LB changes only
