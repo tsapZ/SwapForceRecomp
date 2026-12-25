@@ -108,6 +108,7 @@ struct Preview {
   skylanders::portal::FetchWords was{};
   int shown = -1;
   bool refused = false;
+  bool told = false;
 };
 
 enum class Step { kClosed, kAsked, kOpen };  // kAsked: the menu's file may still load
@@ -257,14 +258,20 @@ bool PlacePicture(size_t which) {
 // The preview shows the one on the card. Asked every frame: the texture is there after its first draw, the picture once it is read.
 void ShowChosen(PPCContext& ctx, uint8_t* base) {
   if (g_step != Step::kOpen || g_preview.refused) return;
+  // Once a visit, when it still isn't there after five seconds.
+  const auto waits = [&](const char* what, uint32_t at) {
+    if (g_preview.told || Clock::now() - g_since < std::chrono::seconds(5)) return;
+    g_preview.told = true;
+    REXLOG_WARN("Shop: the preview keeps the game's picture, {} ({:08X}, card {:08X})", what, at, g_chosen);
+  };
   const auto ware = std::find_if(g_wares.begin(), g_wares.end(), [](const Ware& w) { return w.tracker == g_chosen; });
-  if (ware == g_wares.end()) return;
+  if (ware == g_wares.end()) return waits("its card is none of ours", 0);
   const int which = int(ware - g_wares.begin());
   if (which == g_preview.shown) return;
   if (!g_preview.fetch) {
     const uint32_t image = PreviewImage(base, g_chosen);
     const uint32_t fetch = image ? swapforcerecomp::TextureFetchOf(ctx, base, image) : 0;
-    if (!fetch) return;
+    if (!fetch) return waits(image ? "its texture isn't there" : "its material isn't as expected", image ? image : Load(base, g_chosen + 0x10));
     const auto was = Words(base, fetch);
     if (!skylanders::portal::IsPicture(was, kPreviewWidth, kPreviewHeight)) {
       REXLOG_WARN("Shop: the preview's texture is not as expected, it keeps the game's picture");
@@ -274,7 +281,7 @@ void ShowChosen(PPCContext& ctx, uint8_t* base) {
     g_preview.fetch = fetch;
     g_preview.was = was;
   }
-  if (!PlacePicture(size_t(which))) return;
+  if (!PlacePicture(size_t(which))) return waits("the figure's picture isn't read", 0);
   PutWords(base, g_preview.fetch, skylanders::portal::WithPicture(g_preview.was, g_places[size_t(which)].physical, kWidth, kHeight));
   g_preview.shown = which;
   REXLOG_INFO("Shop: the preview shows {}", ware->name);
