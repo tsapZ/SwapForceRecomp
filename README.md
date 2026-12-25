@@ -141,7 +141,7 @@ me](https://github.com/tsapZ/SwapForceRecomp/issues/new/choose).
 |---|---|
 | Every story level loads | all 18, by script, last on 2026-12-01 |
 | Played by hand | the tutorial and the first level |
-| Real USB portal | a PS3 portal reads and saves figures; swapper toys on a real portal not yet ([#42](https://github.com/tsapZ/SwapForceRecomp/issues/42)) |
+| Real USB portal | a PS3 portal reads and saves figures; a player plays with real swapper toys on theirs ([#42](https://github.com/tsapZ/SwapForceRecomp/issues/42)) |
 | Two players | two controllers, by hand and by script |
 | Graphics | D3D12 and Vulkan, by script |
 
