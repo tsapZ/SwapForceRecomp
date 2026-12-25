@@ -17,7 +17,7 @@
 // - sub_82C2ECA8 hears the menu's events; for its end it calls sub_82BCE018.
 //
 // - The preview shows a tracker's material, the handle at +0x10 (a resolved handle has its object at +0x14). All Soul Gems have
-//   the same one, soulGemCollectibleIcon: {+0x2C a list of attribute lists}, in the first an igTextureBindAttr2 {+0x10 the
+//   the same one, soulGemCollectibleIcon: {+0x30 a list of attribute lists}, in the first an igTextureBindAttr2 {+0x10 the
 //   igTextureAttr2 {+0x3C the handle of the igImage2}}. Its texture, 368 x 256, is stored bottom row first and drawn 1.13 wide to 1.
 //
 // So while our visit is on, the list is the run's three trackers, "have it" is no, their texts are ours, buying goes to the run,
@@ -186,7 +186,7 @@ uint32_t PreviewImage(const uint8_t* base, uint32_t tracker) {
   };
   const uint32_t material = behind(tracker + 0x10);
   if (!material || Load(base, material) != kMaterial) return 0;
-  const uint32_t lists = Load(base, material + 0x2C);
+  const uint32_t lists = Load(base, material + 0x30);
   if (!Object(lists) || !Load(base, lists + 8) || !Object(Load(base, lists + 0x14))) return 0;
   const uint32_t list = Load(base, Load(base, lists + 0x14));
   if (!Object(list)) return 0;
