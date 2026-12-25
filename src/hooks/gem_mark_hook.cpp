@@ -39,6 +39,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <rex/hook.h>
@@ -173,9 +174,11 @@ void InstallGemMark(const skylanders::GameFonts& fonts) {
   for (const skylanders::GameFontGlyph& glyph : fonts.title->glyphs) {
     if (glyph.codepoint != '?' || glyph.page < 0 || size_t(glyph.page) >= fonts.title->pages.size()) continue;
     const skylanders::GameFontPage& page = fonts.title->pages[size_t(glyph.page)];
-    skylanders::SetGemQuestionMark(int(kSide), int(kSide),
-                                   skylanders::portal::ShapePicture(page.alpha, page.width, glyph.x, glyph.y, glyph.width,
-                                                                    glyph.height, int(kSide), 0.72f, kGold, kBlue));
+    std::vector<uint8_t> mark = skylanders::portal::ShapePicture(page.alpha, page.width, glyph.x, glyph.y, glyph.width,
+                                                                 glyph.height, int(kSide), 0.72f, kGold, kBlue);
+    // Seen mirrored on both faces of the gem otherwise (Wind-Up's gem, 2026-12-25).
+    skylanders::portal::FlipColumns(mark, int(kSide));
+    skylanders::SetGemQuestionMark(int(kSide), int(kSide), std::move(mark));
     return;
   }
   REXLOG_WARN("Soul Gem mark: the title font has no question mark, the gems keep their portraits");
