@@ -438,6 +438,7 @@ REX_HOOK_RAW(sub_8295FB48) {
 REX_HOOK_RAW(sub_8275B860) {
   if (g_on.load(std::memory_order_relaxed)) {
     if (const Ware* ware = WareOf(ctx.r4.u32)) {
+      if (g_describes) g_chosen = ware->tracker;  // every row is written each frame, the text under the list only for the chosen one
       const std::string& text = g_describes ? ware->text : ware->name;
       std::memset(base + g_texts, 0, kText);
       std::memcpy(base + g_texts, text.data(), std::min<size_t>(text.size(), kText - 1));
@@ -451,13 +452,6 @@ REX_HOOK_RAW(sub_8275B860) {
     }
   }
   __imp__sub_8275B860(ctx, base);
-}
-
-// A card is written: r4 is its tracker.
-REX_HOOK_RAW(sub_82BDCD78) {
-  if (g_on.load(std::memory_order_relaxed)) g_chosen = ctx.r4.u32;
-  __imp__sub_82BDCD78(ctx, base);
-  if (g_on.load(std::memory_order_relaxed)) ShowChosen(ctx, base);
 }
 
 REX_HOOK_RAW(sub_82BD6290) {
