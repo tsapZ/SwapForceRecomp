@@ -32,6 +32,7 @@
 
 #include "dev/where.h"
 #include "hooks/seller_hook.h"
+#include "hooks/gem_mark_hook.h"
 #include "portal_rex/player_places.h"
 #include "portal/vv_save.h"
 #include "portal_rex/portal_menu.h"
@@ -194,6 +195,8 @@ std::optional<std::vector<std::string>> GemsInSave(const std::filesystem::path&,
 
 namespace swapforcerecomp {
 
+std::string SoulGemAt(size_t place) { return place < kGemOrder.size() ? GemName(place) : std::string(); }
+
 void InstallWhere(const std::filesystem::path& user_data_root) {
   skylanders::dev::WatchLevelArchives(&LevelOfArchive);
   skylanders::WatchSoulGems(&SoulGemOf);
@@ -231,6 +234,8 @@ constexpr float kOverHead = 150.0f;
 extern "C" void __imp__sub_82A4A828(PPCContext& __restrict ctx, uint8_t* base);
 
 REX_HOOK_RAW(sub_82A4A828) {
+  // Random Soul Gems (run_gem_random): the question mark in the gems (gem_mark_hook.cpp).
+  swapforcerecomp::GemMarkFrame(base);
   const uint32_t component = ctx.r3.u32;
   const uint32_t handle = GuestPointer(component) ? Load32(base, component + 12) : 0;
   if (GuestPointer(handle) && !(Load32(base, handle) & 0x03000000)) {

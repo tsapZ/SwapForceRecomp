@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <string>
 
 #include <rex/ppc/context.h>
 
@@ -13,6 +14,9 @@ namespace swapforcerecomp {
 // Also watches the slot saves under `user_data_root` for story levels finished the first time (the
 // Soul Gem run, Core of Light #71).
 void InstallWhere(const std::filesystem::path& user_data_root);
+
+// The Skylander of the Soul Gem at `place` (0 to 31) of the game's own list of Soul Gems.
+std::string SoulGemAt(size_t place);
 
 }  // namespace swapforcerecomp
 
