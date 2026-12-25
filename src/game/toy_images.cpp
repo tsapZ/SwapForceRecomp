@@ -528,6 +528,10 @@ void InstallToyImages(rex::memory::Memory* memory, std::filesystem::path archive
   skylanders::SetItemDurationProvider([](uint16_t id) { return g_toy_images->ItemDuration(id); });
 }
 
+std::shared_ptr<const skylanders::FigureImage> ToyPicture(uint16_t id, uint16_t variant) {
+  return g_toy_images ? g_toy_images->Image(id, variant) : nullptr;
+}
+
 std::optional<std::string> ToyCharacterName(uint16_t id) {
   return g_toy_images ? g_toy_images->Character(id) : std::nullopt;
 }

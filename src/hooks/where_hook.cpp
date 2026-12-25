@@ -247,7 +247,7 @@ REX_HOOK_RAW(sub_82A4A828) {
       static bool seller = false;
       if (swapforcerecomp::SellerWanted() || seller) {
         seller = swapforcerecomp::SellerWanted();
-        swapforcerecomp::SellerFrame(skylanders::dev::ArchiveLevel(), Load32(base, entity + 1032));
+        swapforcerecomp::SellerFrame(ctx, base, skylanders::dev::ArchiveLevel(), Load32(base, entity + 1032));
       }
       // +1032 is the player's number (sub_829A0F48 compares it with the players' list): 0 player 1, 1 player 2.
       if (skylanders::PlayerPlacesWanted()) {

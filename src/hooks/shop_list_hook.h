@@ -14,6 +14,6 @@ namespace swapforcerecomp {
 bool ShopListOpens(PPCContext& ctx, uint8_t* base, uint32_t interaction, uint32_t player, uint32_t visit);
 
 // Once a frame (seller_hook.cpp); `hub`: the hub is there.
-void ShopListFrame(bool hub);
+void ShopListFrame(PPCContext& ctx, uint8_t* base, bool hub);
 
 }  // namespace swapforcerecomp

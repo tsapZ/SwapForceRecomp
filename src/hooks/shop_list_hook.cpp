@@ -16,12 +16,18 @@
 //   sub_82BD61A8(purse, gold) writes its text. sub_82BD8D88 is the discount for butterflies.
 // - sub_82C2ECA8 hears the menu's events; for its end it calls sub_82BCE018.
 //
+// - The preview shows a tracker's material, the handle at +0x10 (a resolved handle has its object at +0x14). All Soul Gems have
+//   the same one, soulGemCollectibleIcon: {+0x2C a list of attribute lists}, in the first an igTextureBindAttr2 {+0x10 the
+//   igTextureAttr2 {+0x3C the handle of the igImage2}}. Its texture, 368 x 256, is stored bottom row first and drawn 1.13 wide to 1.
+//
 // So while our visit is on, the list is the run's three trackers, "have it" is no, their texts are ours, buying goes to the run,
-// the gold is the run's coins and there is no discount. Price, rank and "seen" of the three are set for the visit and put back.
+// the gold is the run's coins and there is no discount. The preview's texture shows the picture of the one that is chosen (only the
+// six words for the GPU change, as in portal_rex/gem_mark.h). Price, rank and "seen" of the three are set for the visit and put back.
 
 #include "hooks/shop_list_hook.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -33,12 +39,17 @@
 #include <rex/memory.h>
 #include <rex/memory/utils.h>
 #include <rex/system/kernel_state.h>
+#include <rex/system/xmemory.h>
+#include <rex/thread/mutex.h>
 
+#include "game/toy_images.h"
 #include "hooks/gem_mark_hook.h"
 #include "portal/figure_info.h"
+#include "portal/gem_picture.h"
 #include "portal/run_logic.h"
 #include "portal_rex/menu_draw.h"
 #include "portal_rex/menu_parts.h"
+#include "portal_rex/portal_menu.h"
 #include "portal_rex/run_rules.h"
 #include "portal_rex/run_seller.h"
 #include "portal_rex/run_shop.h"
@@ -46,6 +57,7 @@
 extern "C" void __imp__sub_8297DD60(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8295FB48(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8275B860(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82BDCD78(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82BD6290(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82981A10(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8298D410(PPCContext& __restrict ctx, uint8_t* base);
@@ -83,12 +95,31 @@ struct Ware {
   uint32_t price = 0, rank = 0;  // the game's
   uint8_t seen = 0;
   bool bought = false;
+  uint16_t id = 0, variant = 0;
+  bool pictured = false;  // its picture is in its place of g_places
+};
+
+// The preview's texture: the place of its fetch constant, that as the game made it, and which of ours it shows.
+constexpr uint32_t kPreviewWidth = 368, kPreviewHeight = 256;
+constexpr uint32_t kWidth = 384, kHeight = 256;  // ours, a multiple of 64 wide
+constexpr int kSquare = 340;                     // so wide is what looks as wide as the whole height
+struct Preview {
+  uint32_t fetch = 0;
+  skylanders::portal::FetchWords was{};
+  int shown = -1;
+  bool refused = false;
 };
 
 enum class Step { kClosed, kAsked, kOpen };  // kAsked: the menu's file may still load
 
 // The game's thread writes these. The hooks that everything passes through only ask g_on.
 std::vector<Ware> g_wares;
+Preview g_preview;
+uint32_t g_chosen = 0;                 // the tracker on the card
+struct Place {
+  uint32_t block = 0, physical = 0;
+};
+std::array<Place, skylanders::portal::run::kShopSize> g_places;  // the pictures' memory, kept for the next visit
 std::atomic<bool> g_on{false};
 Step g_step = Step::kClosed;
 uint32_t g_player = 0, g_visit = 0;
@@ -133,6 +164,122 @@ Ware* WareOf(uint32_t tracker) {
   return nullptr;
 }
 
+skylanders::portal::FetchWords Words(const uint8_t* base, uint32_t at) {
+  skylanders::portal::FetchWords out;
+  for (uint32_t k = 0; k < out.size(); ++k) out[k] = Load(base, at + 4 * k);
+  return out;
+}
+void PutWords(uint8_t* base, uint32_t at, const skylanders::portal::FetchWords& words) {
+  for (uint32_t k = 0; k < words.size(); ++k) Store(base, at + 4 * k, words[k]);
+}
+
+bool Object(uint32_t v) { return v >= 0x40000000 && v < 0xC0000000 && !(v & 3); }
+
+// The igImage2 of a tracker's material, 0 while it isn't loaded or when it isn't as expected.
+uint32_t PreviewImage(const uint8_t* base, uint32_t tracker) {
+  constexpr uint32_t kMaterial = 0x82091284, kBind = 0x822C1648, kTexture = 0x822C1590, kImage = 0x822BBAB8;
+  const auto behind = [&](uint32_t at) {  // the object of the handle at `at`
+    const uint32_t handle = Load(base, at);
+    const uint32_t object = Object(handle) ? Load(base, handle + 0x14) : 0;
+    return Object(object) ? object : 0;
+  };
+  const uint32_t material = behind(tracker + 0x10);
+  if (!material || Load(base, material) != kMaterial) return 0;
+  const uint32_t lists = Load(base, material + 0x2C);
+  if (!Object(lists) || !Load(base, lists + 8) || !Object(Load(base, lists + 0x14))) return 0;
+  const uint32_t list = Load(base, Load(base, lists + 0x14));
+  if (!Object(list)) return 0;
+  const uint32_t count = Load(base, list + 8), items = Load(base, list + 0x10);
+  if (count > 32 || !Object(items)) return 0;
+  for (uint32_t k = 0; k < count; ++k) {
+    const uint32_t bind = Load(base, items + 4 * k);
+    if (!Object(bind) || Load(base, bind) != kBind) continue;
+    const uint32_t texture = Load(base, bind + 0x10);
+    if (!Object(texture) || Load(base, texture) != kTexture) continue;
+    const uint32_t image = behind(texture + 0x3C);
+    if (image && Load(base, image) == kImage) return image;
+  }
+  return 0;
+}
+
+// The figure's picture in the middle, see-through beside it, bottom row first.
+std::vector<uint8_t> PreviewPicture(const skylanders::FigureImage& from) {
+  std::vector<uint8_t> out(size_t(kWidth) * kHeight * 4);
+  constexpr int left = (int(kWidth) - kSquare) / 2;
+  const auto along = [](int at, int length, int size) {
+    return std::clamp((at + 0.5f) * size / length - 0.5f, 0.0f, float(size - 1));
+  };
+  for (int y = 0; y < int(kHeight); ++y) {
+    const float fy = along(y, int(kHeight), from.height);
+    const int y0 = int(fy), y1 = std::min(y0 + 1, from.height - 1);
+    for (int x = 0; x < kSquare; ++x) {
+      const float fx = along(x, kSquare, from.width);
+      const int x0 = int(fx), x1 = std::min(x0 + 1, from.width - 1);
+      uint8_t* const to = &out[(size_t(int(kHeight) - 1 - y) * kWidth + left + x) * 4];
+      for (int c = 0; c < 4; ++c) {
+        const auto at = [&](int px, int py) { return float(from.rgba[(size_t(py) * from.width + px) * 4 + c]); };
+        const float top = at(x0, y0) + (at(x1, y0) - at(x0, y0)) * (fx - x0);
+        const float bottom = at(x0, y1) + (at(x1, y1) - at(x0, y1)) * (fx - x0);
+        to[c] = uint8_t(top + (bottom - top) * (fy - y0) + 0.5f);
+      }
+    }
+  }
+  return out;
+}
+
+// Puts a ware's picture where the GPU reads it; false while it is still read.
+bool PlacePicture(size_t which) {
+  Ware& ware = g_wares[which];
+  if (ware.pictured) return true;
+  const auto image = swapforcerecomp::ToyPicture(ware.id, ware.variant);
+  if (!image || image->width < 1 || image->height < 1) return false;
+  auto* memory = rex::system::kernel_state()->memory();
+  const std::vector<uint8_t> picture = PreviewPicture(*image);
+  Place& place = g_places[which];
+  if (!place.block) {
+    const uint32_t block = memory->SystemHeapAlloc(uint32_t(picture.size()), 4096, rex::memory::kSystemHeapPhysical);
+    if (!block) return false;
+    const uint32_t physical = memory->GetPhysicalAddress(block);
+    if (physical == UINT32_MAX) {
+      memory->SystemHeapFree(block);
+      return false;
+    }
+    place = {block, physical};
+  }
+  std::memcpy(memory->TranslatePhysical(place.physical), picture.data(), picture.size());
+  // The renderer is told of the write, as gem_mark.cpp does.
+  memory->TriggerPhysicalMemoryCallbacks(rex::thread::global_critical_region::AcquireDirect(), place.block,
+                                         uint32_t(picture.size()), true, true);
+  ware.pictured = true;
+  return true;
+}
+
+// The preview shows the one on the card. Asked every frame: the texture is there after its first draw, the picture once it is read.
+void ShowChosen(PPCContext& ctx, uint8_t* base) {
+  if (g_step != Step::kOpen || g_preview.refused) return;
+  const auto ware = std::find_if(g_wares.begin(), g_wares.end(), [](const Ware& w) { return w.tracker == g_chosen; });
+  if (ware == g_wares.end()) return;
+  const int which = int(ware - g_wares.begin());
+  if (which == g_preview.shown) return;
+  if (!g_preview.fetch) {
+    const uint32_t image = PreviewImage(base, g_chosen);
+    const uint32_t fetch = image ? swapforcerecomp::TextureFetchOf(ctx, base, image) : 0;
+    if (!fetch) return;
+    const auto was = Words(base, fetch);
+    if (!skylanders::portal::IsPicture(was, kPreviewWidth, kPreviewHeight)) {
+      REXLOG_WARN("Shop: the preview's texture is not as expected, it keeps the game's picture");
+      g_preview.refused = true;
+      return;
+    }
+    g_preview.fetch = fetch;
+    g_preview.was = was;
+  }
+  if (!PlacePicture(size_t(which))) return;
+  PutWords(base, g_preview.fetch, skylanders::portal::WithPicture(g_preview.was, g_places[size_t(which)].physical, kWidth, kHeight));
+  g_preview.shown = which;
+  REXLOG_INFO("Shop: the preview shows {}", ware->name);
+}
+
 std::string With(std::string line, std::string_view what, std::string_view by) {
   if (const size_t at = line.find(what); at != line.npos) line.replace(at, what.size(), by);
   return line;
@@ -150,6 +297,13 @@ void Close(const char* why) {
     Store(base, ware.tracker + kRank, ware.rank);
     base[ware.tracker + kSeen] = ware.seen;
   }
+  if (g_preview.shown >= 0 &&
+      Words(base, g_preview.fetch) == skylanders::portal::WithPicture(g_preview.was, g_places[size_t(g_preview.shown)].physical,
+                                                                      kWidth, kHeight)) {
+    PutWords(base, g_preview.fetch, g_preview.was);
+  }
+  g_preview = {};
+  g_chosen = 0;
   g_wares.clear();
   REXLOG_INFO("Shop: the game's shop is closed ({})", why);
 }
@@ -174,6 +328,8 @@ bool ShopListOpens(PPCContext& ctx, uint8_t* base, uint32_t interaction, uint32_
     ware.skylander = sold.skylander;
     const auto* sky = skylanders::menu_draw::FigureOfCharacter(sold.skylander);
     ware.name = sky ? skylanders::portal::DisplayName(sky->name) : sold.skylander;
+    if (ware.name.ends_with(" Bottom")) ware.name.resize(ware.name.size() - 7);  // a Swapper comes whole
+    if (sky) ware.id = sky->id, ware.variant = sky->variant;
     ware.text = skylanders::menu_draw::GermanText()
                     ? "Element %e. Schlie\xC3\x9Ft sich f\xC3\xBCr %c M\xC3\xBCnzen deinem Durchlauf an."
                     : "%e Skylander. Joins your run for %c coins.";
@@ -222,7 +378,7 @@ bool ShopListOpens(PPCContext& ctx, uint8_t* base, uint32_t interaction, uint32_
   return true;
 }
 
-void ShopListFrame(bool hub) {
+void ShopListFrame(PPCContext& ctx, uint8_t* base, bool hub) {
   if (g_step == Step::kClosed) return;
   const auto now = Clock::now();
   if (!hub) {
@@ -230,6 +386,7 @@ void ShopListFrame(bool hub) {
     run::SellerClosed(g_player, g_visit);
     return;
   }
+  ShowChosen(ctx, base);
   if (now - g_used > std::chrono::seconds(5)) {
     g_used = now;
     run::SellerUsed(g_player, g_visit);
@@ -287,6 +444,13 @@ REX_HOOK_RAW(sub_8275B860) {
     }
   }
   __imp__sub_8275B860(ctx, base);
+}
+
+// A card is written: r4 is its tracker.
+REX_HOOK_RAW(sub_82BDCD78) {
+  if (g_on.load(std::memory_order_relaxed)) g_chosen = ctx.r4.u32;
+  __imp__sub_82BDCD78(ctx, base);
+  if (g_on.load(std::memory_order_relaxed)) ShowChosen(ctx, base);
 }
 
 REX_HOOK_RAW(sub_82BD6290) {

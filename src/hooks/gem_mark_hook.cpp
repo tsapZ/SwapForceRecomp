@@ -36,6 +36,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -99,6 +100,8 @@ constexpr std::string_view kOlder[] = {
 constexpr uint32_t kOwnGems = 32;
 constexpr uint32_t kAllGems = kOwnGems + uint32_t(std::size(kOlder));
 static_assert(kAllGems == 81);
+
+std::atomic<uint32_t> g_context{0};  // the visual context, from the last texture the game made
 
 constexpr uint32_t kGemTracker = 0x820279D4;     // vtable
 constexpr uint32_t kSystemsHolder = 0x83132108;  // the object with the tracker system at +0x1C
@@ -179,6 +182,17 @@ uint32_t GemTrackerOf(const uint8_t* base, const std::string& skylander) {
   return 0;
 }
 
+uint32_t TextureFetchOf(PPCContext& ctx, uint8_t* base, uint32_t image) {
+  const uint32_t handle = Word(base, image + kImageHandle), context = g_context.load();
+  if (!context || handle == 0xFFFFFFFF) return 0;
+  PPCContext call = ctx;
+  call.r1.u64 = ctx.r1.u64 - 512;
+  call.r3.u64 = context;
+  call.r4.u64 = handle;
+  sub_8250FC70(call, base);
+  return call.r3.u32 ? call.r3.u32 + kRecordFetch : 0;
+}
+
 void InstallGemMark(const skylanders::GameFonts& fonts) {
   constexpr std::array<uint8_t, 3> kGold = {219, 217, 137}, kBlue = {33, 40, 74};
   if (!fonts.title) return;
@@ -206,6 +220,7 @@ void GemMarkFrame(uint8_t* base) {
 // The game makes a picture's GPU texture (at its first draw).
 REX_HOOK_RAW(sub_825221D0) {
   const uint32_t context = ctx.r4.u32, image = ctx.r5.u32;
+  g_context = context;
   const bool made_before = Word(base, image + kImageHandle) != 0xFFFFFFFF;
   __imp__sub_825221D0(ctx, base);
   const uint32_t handle = Word(base, image + kImageHandle);

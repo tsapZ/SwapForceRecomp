@@ -118,9 +118,9 @@ bool Pressed(PPCContext& ctx, uint8_t* base, uint32_t interaction, std::string_v
 
 bool SellerWanted() { return REXCVAR_GET(run_seller) && REXCVAR_GET(run_shop) && REXCVAR_GET(run_soul_gems); }
 
-void SellerFrame(const std::string& level, uint32_t player) {
+void SellerFrame(PPCContext& ctx, uint8_t* base, const std::string& level, uint32_t player) {
   if (!SellerWanted() || !IsHub(level)) {
-    ShopListFrame(false);
+    ShopListFrame(ctx, base, false);
     if (g_in_hub) skylanders::run::SellerFrame({});
     g_in_hub = g_there = false;
     return;
@@ -128,7 +128,7 @@ void SellerFrame(const std::string& level, uint32_t player) {
   if (player < g_age.size()) g_age[player] = 0;
   if (player != 0) return;
   g_in_hub = true;
-  ShopListFrame(true);
+  ShopListFrame(ctx, base, true);
   ++g_age[1];
   // The game's own state only, no clock of the PC's. A talk or a scene lets no press through by itself.
   skylanders::run::SellerSight sight;

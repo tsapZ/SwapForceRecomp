@@ -6,10 +6,12 @@
 #include <cstdint>
 #include <string>
 
+#include <rex/ppc/context.h>
+
 namespace swapforcerecomp {
 
 // Once a frame for every player (where_hook.cpp, sub_82A4A828): the level and the player's number, 0 for player 1.
-void SellerFrame(const std::string& level, uint32_t player);
+void SellerFrame(PPCContext& ctx, uint8_t* base, const std::string& level, uint32_t player);
 
 // Whether there is a run that has him (three settings, nothing else).
 bool SellerWanted();
