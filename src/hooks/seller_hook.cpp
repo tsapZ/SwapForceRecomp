@@ -2,8 +2,10 @@
 // default). Who he is: kSeller below, one line. Who has the shop is the library's (portal_rex/run_seller.h), the page too
 // (run_shop.h). Without such a run the hook here goes straight on to the game's own function.
 //
-// Nobody is made and nobody is taken away: Townsperson3 stands at about -1850 -1110 456 in every one of the hub's thirteen states
-// (town_state1 to 13) and only chats; the press on him opens our page instead of the chat. Tuk keeps the game's own shop.
+// Nobody is made and nobody is taken away: the hub has thirteen states (town_state1 to 13) and four townspeople who only chat, at
+// other places in each. In every state but the first one of them stands beside the arena, within 200 of -1870 -1110 456; in the first
+// the nearest is Townsperson1 at -1781 -486 453 (all read from the level files, 2026-12-25). The press on that one opens our page
+// instead of the chat. Tuk keeps the game's own shop.
 //
 // The press, read in the recompiled code (2026-12-25): a CInteraction (vtable 8205E2EC) has at +0x10 a handle to its entity, at
 // +0x24 the state and at +0x28 the number of the player who pressed. When a press got through, its state "interacting" (vtable
@@ -36,8 +38,8 @@ extern "C" void __imp__sub_82A1E890(PPCContext& __restrict ctx, uint8_t* base);
 namespace swapforcerecomp {
 namespace {
 
-// Who sells: the hub's entity of this name.
-constexpr std::string_view kSeller = "Townsperson3";
+// Who sells: "Townsperson" and the number for each of the hub's states, 1 to 13.
+constexpr std::string_view kSeller = "Townsperson", kSellerNumber = "1323133333313";
 // The hub's thirteen states, as the game names their archives (town_state1.pak and so on), in lower case.
 constexpr std::string_view kHub = "town_state";
 bool IsHub(std::string_view level) {
@@ -46,6 +48,13 @@ bool IsHub(std::string_view level) {
          level.find_first_not_of("0123456789", kHub.size()) == level.npos &&  // not the scenes, town_state3_birdentry
          std::equal(level.begin(), level.begin() + kHub.size(), kHub.begin(), kHub.end(),
                     [](char a, char b) { return (a >= 'A' && a <= 'Z' ? char(a + 32) : a) == b; });
+}
+
+// The one who sells in this state of the hub (IsHub(level) is true).
+std::string SellerIn(std::string_view level) {
+  size_t state = 0;
+  for (const char c : level.substr(level.find_last_not_of("0123456789") + 1)) state = state * 10 + size_t(c - '0');
+  return state >= 1 && state <= kSellerNumber.size() ? std::string(kSeller) + kSellerNumber[state - 1] : std::string();
 }
 
 constexpr uint32_t kEntityHandle = 0x10, kWhoPressed = 0x28;  // of a CInteraction
@@ -79,14 +88,14 @@ std::string NameOf(uint8_t* base, uint32_t entity) {
 }
 
 // True when the press was the shop keeper's: the game's part of it is left out then.
-bool Pressed(uint8_t* base, uint32_t interaction) {
+bool Pressed(uint8_t* base, uint32_t interaction, std::string_view level) {
   const uint32_t entity = Behind(base, interaction + kEntityHandle);
   if (!entity) {
     REXLOG_INFO("Seller: a press on something without an entity");
     return false;
   }
   const std::string name = NameOf(base, entity);
-  if (name != kSeller) {
+  if (name.empty() || name != SellerIn(level)) {
     REXLOG_INFO("Seller: a press on \"{}\", not the shop keeper", name);
     return false;
   }
@@ -121,7 +130,7 @@ void SellerFrame(const std::string& level, uint32_t player) {
   sight.players = 1u | (g_age[1] < kGoneAfter ? 2u : 0u);
   if (skylanders::run::SellerFrame(sight).make) {
     g_there = true;  // nothing to make
-    REXLOG_INFO("Seller: Townsperson3, the hub's own, near the arena");
+    REXLOG_INFO("Seller: {}, the hub's own, near the arena", SellerIn(level));
   }
 }
 
@@ -131,6 +140,9 @@ void SellerFrame(const std::string& level, uint32_t player) {
 // everything else the game's own function runs as it is.
 REX_HOOK_RAW(sub_82A1E890) {
   using namespace swapforcerecomp;
-  if (SellerWanted() && IsHub(skylanders::dev::ArchiveLevel()) && Pressed(base, ctx.r3.u32)) return;
+  if (SellerWanted()) {
+    const std::string level = skylanders::dev::ArchiveLevel();
+    if (IsHub(level) && Pressed(base, ctx.r3.u32, level)) return;
+  }
   __imp__sub_82A1E890(ctx, base);
 }
