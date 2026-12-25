@@ -4,8 +4,8 @@
 //
 // Nobody is made and nobody is taken away: the hub has thirteen states (town_state1 to 13) and four townspeople who only chat, at
 // other places in each. In every state but the first one of them stands beside the arena, within 200 of -1870 -1110 456; in the first
-// the nearest is Townsperson1 at -1781 -486 453 (all read from the level files, 2026-12-25). The press on that one opens our page
-// instead of the chat. Tuk keeps the game's own shop.
+// the nearest is Townsperson1 at -1781 -486 453 (all read from the level files, 2026-12-25). The press on that one opens the
+// game's own shop menu with the run's Soul Gems (shop_list_hook.cpp) instead of the chat, or our page. Tuk keeps his shop.
 //
 // The press, read in the recompiled code (2026-12-25): a CInteraction (vtable 8205E2EC) has at +0x10 a handle to its entity, at
 // +0x24 the state and at +0x28 the number of the player who pressed. A press that got through sets the state to 5, "interacted"
@@ -15,6 +15,7 @@
 // such a run that call is left out: his script hears nothing of the press. Nothing is written into the game.
 
 #include "hooks/seller_hook.h"
+#include "hooks/shop_list_hook.h"
 
 #include <algorithm>
 #include <array>
@@ -90,7 +91,7 @@ std::string NameOf(uint8_t* base, uint32_t entity) {
 }
 
 // True when the press was the shop keeper's: the game's part of it is left out then.
-bool Pressed(uint8_t* base, uint32_t interaction, std::string_view level) {
+bool Pressed(PPCContext& ctx, uint8_t* base, uint32_t interaction, std::string_view level) {
   const uint32_t entity = Behind(base, interaction + kEntityHandle);
   if (!entity) {
     REXLOG_INFO("Seller: a press on something without an entity");
@@ -107,7 +108,9 @@ bool Pressed(uint8_t* base, uint32_t interaction, std::string_view level) {
     return false;
   }
   const auto answer = skylanders::run::SellerTalkedTo(player);
-  if (answer.open) skylanders::run::OpenShopPage(player, answer.visit);
+  if (answer.open && !ShopListOpens(ctx, base, interaction, player, answer.visit)) {
+    skylanders::run::OpenShopPage(player, answer.visit);
+  }
   return true;
 }
 
@@ -117,6 +120,7 @@ bool SellerWanted() { return REXCVAR_GET(run_seller) && REXCVAR_GET(run_shop) &&
 
 void SellerFrame(const std::string& level, uint32_t player) {
   if (!SellerWanted() || !IsHub(level)) {
+    ShopListFrame(false);
     if (g_in_hub) skylanders::run::SellerFrame({});
     g_in_hub = g_there = false;
     return;
@@ -124,6 +128,7 @@ void SellerFrame(const std::string& level, uint32_t player) {
   if (player < g_age.size()) g_age[player] = 0;
   if (player != 0) return;
   g_in_hub = true;
+  ShopListFrame(true);
   ++g_age[1];
   // The game's own state only, no clock of the PC's. A talk or a scene lets no press through by itself.
   skylanders::run::SellerSight sight;
@@ -144,7 +149,7 @@ REX_HOOK_RAW(sub_82A1E278) {
   using namespace swapforcerecomp;
   if (SellerWanted()) {
     const std::string level = skylanders::dev::ArchiveLevel();
-    if (IsHub(level) && Pressed(base, ctx.r3.u32, level)) return;
+    if (IsHub(level) && Pressed(ctx, base, ctx.r3.u32, level)) return;
   }
   __imp__sub_82A1E278(ctx, base);
 }

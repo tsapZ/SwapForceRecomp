@@ -168,6 +168,17 @@ uint32_t JoinerTracker(const uint8_t* base, uint32_t found) {
 
 namespace swapforcerecomp {
 
+uint32_t GemTrackerOf(const uint8_t* base, const std::string& skylander) {
+  const uint32_t trackers = GemTrackers(base);
+  const std::string key = skylanders::portal::run::NameKey(skylander);
+  if (!trackers || key.empty()) return 0;
+  for (uint32_t i = 0; i < kAllGems; ++i) {
+    const std::string name = i < kOwnGems ? SoulGemAt(i) : std::string(kOlder[i - kOwnGems]);
+    if (skylanders::portal::run::NameKey(name) == key) return Word(base, trackers + 4 * i);
+  }
+  return 0;
+}
+
 void InstallGemMark(const skylanders::GameFonts& fonts) {
   constexpr std::array<uint8_t, 3> kGold = {219, 217, 137}, kBlue = {33, 40, 74};
   if (!fonts.title) return;
