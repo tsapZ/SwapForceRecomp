@@ -6,6 +6,10 @@
 //     (tick_rest_hook.cpp has the clock's story).
 //   - The script functions disableHud and enableHud put the display away and bring it back, for cutscenes: sub_82BD0C40 puts an
 //     empty screen on the stack of the UI at [0x83131324] (+52, its count at +8), sub_82BD0C18 takes the last one off again.
+//     A notice of what to do next ("Talk To Flynn") is drawn even then (igJuiceProject _renderWhenDisabled). So the contexts
+//     all of these screens belong to (CJuiceManager _contexts, +0x14, four of them) get their own switch as well, igJuiceContext
+//     _disableRender at +0x80: every drawing function of the screens (sub_82648630, sub_8264F510, sub_826721F0, sub_8266FA08) asks
+//     it first.
 //   - The renderer's set-up of a frame, sub_82B992A8, asks the CCameraSystem for everything it needs: sub_82A02168 builds the
 //     view matrix from _cameraModel (+0x30: place, then three angles), sub_82A00530 the direction it looks in and
 //     sub_82A004D8 the one that is up, sub_82A04CE8 the picture's horizontal angle in radians. While the mode is open those
@@ -40,6 +44,7 @@ namespace {
 
 constexpr uint32_t kClock = 0x832B3E5C, kPaused = 0x10;  // the object itself, no pointer to it
 constexpr uint32_t kScreens = 0x83131324, kStack = 52, kCount = 8;
+constexpr uint32_t kContexts = 0x14, kContextCount = 4, kNotDrawn = 0x80;
 constexpr uint32_t kModel = 0x30;     // in the CCameraSystem
 constexpr uint32_t kViewport = 44, kAspect = 8;  // in the renderer, in its view
 constexpr float kUnits = 70;  // the game's units for one of the photo camera's (as in SuperChargers)
@@ -80,6 +85,19 @@ void SetPaused(uint8_t* base, bool paused) {
   base[kClock + kPaused] = paused ? 1 : 0;
 }
 
+// Every screen of the game's: drawn or not. What the switches were is kept for the way back.
+void DrawScreens(uint8_t* base, bool drawn) {
+  static uint8_t was[kContextCount] = {};
+  const uint32_t screens = Load32(base, kScreens);
+  if (!GuestPointer(screens)) return;
+  for (uint32_t i = 0; i < kContextCount; ++i) {
+    const uint32_t context = Load32(base, screens + kContexts + 4 * i);
+    if (!GuestPointer(context)) continue;
+    if (!drawn) was[i] = base[context + kNotDrawn];
+    base[context + kNotDrawn] = drawn ? was[i] : 1;
+  }
+}
+
 float Aspect(uint8_t* base, uint32_t renderer) {
   const uint32_t view = Load32(base, renderer + kViewport);
   const float aspect = GuestPointer(view) ? LoadFloat(base, view + kAspect) : 0;
@@ -96,6 +114,7 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
   g_first.fov = skylanders::portal::VerticalFov(g_read_angle, Aspect(base, renderer));
   SetPaused(base, true);
   Call(ctx, base, __imp__sub_82BD0C40);
+  DrawScreens(base, false);
   g_active = true;
   REXLOG_INFO("Photo mode: the game's time stands still, camera {:08X} at {} {} {}, {} degrees", g_read_camera,
               g_first.eye.x * kUnits, g_first.eye.y * kUnits, g_first.eye.z * kUnits, g_first.fov);
@@ -103,6 +122,7 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
 
 void End(PPCContext& ctx, uint8_t* base) {
   g_camera = 0;
+  DrawScreens(base, true);
   Call(ctx, base, __imp__sub_82BD0C18);
   SetPaused(base, false);
   g_active = false;
