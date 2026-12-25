@@ -8,9 +8,11 @@
 // instead of the chat. Tuk keeps the game's own shop.
 //
 // The press, read in the recompiled code (2026-12-25): a CInteraction (vtable 8205E2EC) has at +0x10 a handle to its entity, at
-// +0x24 the state and at +0x28 the number of the player who pressed. When a press got through, its state "interacting" (vtable
-// 8205F154, sub_82A1ECE0) calls sub_82A1E890: the sound, the event and the message to the entity. For the shop character in such
-// a run that call is left out: his script hears nothing of the press. Nothing is written into the game.
+// +0x24 the state and at +0x28 the number of the player who pressed. A press that got through sets the state to 5, "interacted"
+// (sub_82A21128, sub_82A1ED10), which calls sub_82A1E278: the sound, the event and the message to the entity.
+// state 4 is somebody who is still holding the button and has a function of its own; a run with a log of both showed a short press on
+// Ari in SuperChargers go from 3 (the button shows) straight to 5. For the shop character in
+// such a run that call is left out: his script hears nothing of the press. Nothing is written into the game.
 
 #include "hooks/seller_hook.h"
 
@@ -33,7 +35,7 @@ REXCVAR_DECLARE(bool, run_soul_gems);
 REXCVAR_DECLARE(bool, run_shop);
 REXCVAR_DECLARE(bool, run_seller);
 
-extern "C" void __imp__sub_82A1E890(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82A1E278(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace swapforcerecomp {
 namespace {
@@ -69,7 +71,7 @@ uint32_t Load(uint8_t* base, uint32_t at) { return rex::memory::load_and_swap<ui
 bool GuestPointer(uint32_t v) { return v >= 0x40000000 && v < 0xC0000000; }
 
 // The object behind the handle at `at`: at +20 of the handle's object when none of the bits 0x03000000 is set in its first word
-// (else the game goes through a lock: 0 then, and the press stays the game's), as sub_82A1E890 itself does it.
+// (else the game goes through a lock: 0 then, and the press stays the game's), as sub_82A1E278 itself does it.
 uint32_t Behind(uint8_t* base, uint32_t at) {
   const uint32_t handle = Load(base, at);
   if (!GuestPointer(handle) || (Load(base, handle) & 0x03000000)) return 0;
@@ -138,11 +140,11 @@ void SellerFrame(const std::string& level, uint32_t player) {
 
 // What a press on somebody or something does (see the top). Left out only for the shop keeper in a run with the shop; for
 // everything else the game's own function runs as it is.
-REX_HOOK_RAW(sub_82A1E890) {
+REX_HOOK_RAW(sub_82A1E278) {
   using namespace swapforcerecomp;
   if (SellerWanted()) {
     const std::string level = skylanders::dev::ArchiveLevel();
     if (IsHub(level) && Pressed(base, ctx.r3.u32, level)) return;
   }
-  __imp__sub_82A1E890(ctx, base);
+  __imp__sub_82A1E278(ctx, base);
 }
