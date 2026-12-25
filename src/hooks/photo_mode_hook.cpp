@@ -144,9 +144,11 @@ bool PhotoModeCanOpen() {
 
 }  // namespace swapforcerecomp
 
-// The renderer's set-up of a frame: r3 = the renderer.
+void NoteSceneCamera(uint8_t* base, uint32_t camera);  // player_place_hook.cpp
+
+// The renderer's set-up of a frame: r3 = the renderer, r4 = the scene's camera.
 REX_HOOK_RAW(sub_82B992A8) {
-  const uint32_t renderer = ctx.r3.u32;
+  const uint32_t renderer = ctx.r3.u32, scene_camera = ctx.r4.u32;
   const bool open = skylanders::PhotoModeOpen();
   if (g_active && !open) End(ctx, base);
   if (g_active) Frame(base, renderer);
@@ -157,6 +159,7 @@ REX_HOOK_RAW(sub_82B992A8) {
     g_reading = false;
     Begin(ctx, base, renderer);
   }
+  NoteSceneCamera(base, scene_camera);
 }
 
 // The view matrix: r3 = where to, r4 = the CCameraSystem.
