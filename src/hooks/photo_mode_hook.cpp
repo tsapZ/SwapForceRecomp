@@ -2,7 +2,7 @@
 // has the menu, the controls and the pictures).
 //
 // All of it is the game's own, found in the recompiled code and its class lists (2026-12-24/25):
-//   - Its clock, the object at [0x832B3E5C], has a byte at +0x10: while it is set, sub_82B0E7E0 gives every frame a time of 0
+//   - Its clock, the object at 0x832B3E5C, has a byte at +0x10: while it is set, sub_82B0E7E0 gives every frame a time of 0
 //     (tick_rest_hook.cpp has the clock's story).
 //   - The script functions disableHud and enableHud put the display away and bring it back, for cutscenes: sub_82BD0C40 puts an
 //     empty screen on the stack of the UI at [0x83131324] (+52, its count at +8), sub_82BD0C18 takes the last one off again.
@@ -38,7 +38,7 @@ extern "C" void __imp__sub_82BD0C18(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
-constexpr uint32_t kClock = 0x832B3E5C, kPaused = 0x10;
+constexpr uint32_t kClock = 0x832B3E5C, kPaused = 0x10;  // the object itself, no pointer to it
 constexpr uint32_t kScreens = 0x83131324, kStack = 52, kCount = 8;
 constexpr uint32_t kModel = 0x30;     // in the CCameraSystem
 constexpr uint32_t kViewport = 44, kAspect = 8;  // in the renderer, in its view
@@ -77,8 +77,7 @@ void Call(PPCContext& ctx, uint8_t* base, void (*function)(PPCContext& __restric
 }
 
 void SetPaused(uint8_t* base, bool paused) {
-  const uint32_t clock = Load32(base, kClock);
-  if (GuestPointer(clock)) base[clock + kPaused] = paused ? 1 : 0;
+  base[kClock + kPaused] = paused ? 1 : 0;
 }
 
 float Aspect(uint8_t* base, uint32_t renderer) {
@@ -136,8 +135,8 @@ bool PhotoModeCanOpen() {
   auto* kernel = rex::system::kernel_state();
   if (!kernel || !kernel->memory() || !skylanders::dev::HasPlayer()) return false;
   uint8_t* base = kernel->memory()->virtual_membase();
-  const uint32_t clock = Load32(base, kClock), screens = Load32(base, kScreens);
-  if (!GuestPointer(clock) || base[clock + kPaused] || !GuestPointer(screens)) return false;
+  const uint32_t screens = Load32(base, kScreens);
+  if (base[kClock + kPaused] || !GuestPointer(screens)) return false;
   const uint32_t stack = Load32(base, screens + kStack);
   return GuestPointer(stack) && Load32(base, stack + kCount) == 0;
 }
