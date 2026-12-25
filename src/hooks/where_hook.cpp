@@ -31,6 +31,7 @@
 #include <rex/ppc/context.h>
 
 #include "dev/where.h"
+#include "hooks/seller_hook.h"
 #include "portal_rex/player_places.h"
 #include "portal/vv_save.h"
 #include "portal_rex/portal_menu.h"
@@ -237,6 +238,12 @@ REX_HOOK_RAW(sub_82A4A828) {
     if (GuestPointer(entity)) {
       skylanders::dev::ReportPlayerFrame(component, LoadFloat(base, entity + 40), LoadFloat(base, entity + 44),
                                          LoadFloat(base, entity + 48), false);
+      // The shop character in the hub (seller_hook.cpp), only in a run that has him; the first call without one tells it so.
+      static bool seller = false;
+      if (swapforcerecomp::SellerWanted() || seller) {
+        seller = swapforcerecomp::SellerWanted();
+        swapforcerecomp::SellerFrame(skylanders::dev::ArchiveLevel(), Load32(base, entity + 1032));
+      }
       // +1032 is the player's number (sub_829A0F48 compares it with the players' list): 0 player 1, 1 player 2.
       if (skylanders::PlayerPlacesWanted()) {
         skylanders::NotePlayerPlace(Load32(base, entity + 1032), LoadFloat(base, entity + 40), LoadFloat(base, entity + 44),
