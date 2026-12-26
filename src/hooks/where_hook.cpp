@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <mutex>
 #include <regex>
@@ -261,4 +262,66 @@ REX_HOOK_RAW(sub_82A4A828) {
   DevKitPlayerCheck(ctx, base);
 #endif
   __imp__sub_82A4A828(ctx, base);
+}
+
+// The same level once more, for what a run counts per level.
+//
+// sub_829C9528 (r3 the level manager, r4 the new map's path) is the one way to another map: "Restart" in the pause menu and
+// after everybody fell, a level's end and the way to the title all send the game's command "loadmap <path>" (sub_8298C628), whose
+// handler sub_82C33198 comes here through sub_829C95F0. The manager's +2552 is the loaded map's file id, which sub_829A5438
+// replaces in here, so the same id before and after is the same map (the game compares these ids itself). A respawn at a
+// checkpoint, a swap, a join and a fall load no map. Found 2026-12-26 from the callers of sub_829E6C68, where the game forgets
+// which toys were used. Only looks, before and after the game's own code.
+namespace {
+
+// The level begins once more: a new visit for the library (dev::LevelVisits), as after a level change, so what a run counts per
+// level (who fell, the team) starts over. The library counts another level's name only, so the level is left and entered again
+// here, in one go on the game's thread. Before the first level there is nothing to count.
+void CountLevelAgain(const char* why) {
+  const std::string level = skylanders::dev::CurrentLevel();
+  if (level.empty()) return;
+  skylanders::dev::ReportPlace("Level start", false, 0, 0, 0);
+  skylanders::dev::ReportPlace(level, false, 0, 0, 0);
+  REXLOG_INFO("Level start: {} counts anew, {} (visit {})", level, why, skylanders::dev::LevelVisits());
+}
+
+// "wildwoods/ww1/ww1" -> "ww1", in lower case.
+std::string LastPart(std::string_view map) {
+  const size_t cut = map.find_last_of("/\\");
+  std::string out(cut == std::string_view::npos ? map : map.substr(cut + 1));
+  for (char& c : out) {
+    if (c >= 'A' && c <= 'Z') c = char(c + 32);
+  }
+  return out;
+}
+
+// A map was loaded. Two loads count as a new start: the level's own map once more, and the main menu's (the title reports no
+// level, so the same level after it wouldn't be a new one by name). Not another map: the library sees a new level by its name.
+// A swap zone is a map of its own in the middle of a level, there and back, and is no new start.
+void NoteMapLoad(std::string_view map, bool same) {
+  const std::string name = LastPart(map);
+  if (name.empty()) return;
+  const std::string level = skylanders::dev::CurrentLevel();
+  REXLOG_INFO("Level start: map {} loaded{}, the level was {}", name, same ? " again" : "", level.empty() ? "none" : level);
+  if (name == "mainmenubackground") {
+    CountLevelAgain("left for the title");
+  } else if (same && name == LastPart(level)) {
+    CountLevelAgain("the same map once more");
+  }
+}
+
+}  // namespace
+
+extern "C" void __imp__sub_829C9528(PPCContext& __restrict ctx, uint8_t* base);
+
+REX_HOOK_RAW(sub_829C9528) {
+  const uint32_t manager = ctx.r3.u32;
+  std::string map;
+  if (ctx.r4.u32) {
+    const char* text = reinterpret_cast<const char*>(base + ctx.r4.u32);
+    map.assign(text, strnlen(text, 128));  // the game's own buffer for it has 128
+  }
+  const uint32_t before = Load32(base, manager + 2552);
+  __imp__sub_829C9528(ctx, base);
+  NoteMapLoad(map, before != 0 && Load32(base, manager + 2552) == before);
 }
