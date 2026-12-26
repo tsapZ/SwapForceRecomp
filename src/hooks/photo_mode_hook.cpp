@@ -20,6 +20,7 @@
 //     four answer with the photo camera's, to whoever asks (what is far away is left out by the same matrix). The game's
 //     camera itself stays where it was.
 
+#include "hooks/photo_marks_hook.h"
 #include "hooks/photo_mode_hook.h"
 #include "hooks/photo_walls_hook.h"
 
@@ -123,6 +124,7 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
   REXLOG_INFO("Photo mode: the game's time stands still, camera {:08X} at {} {} {}, {} degrees", g_read_camera,
               g_first.eye.x * kUnits, g_first.eye.y * kUnits, g_first.eye.z * kUnits, g_first.fov);
   swapforcerecomp::BeginPhotoWalls(g_first);
+  swapforcerecomp::BeginPhotoMarks(base);
 }
 
 void End(PPCContext& ctx, uint8_t* base) {
@@ -133,6 +135,7 @@ void End(PPCContext& ctx, uint8_t* base) {
     Call(ctx, base, __imp__sub_82BD0C18);
   }
   g_active = false;
+  swapforcerecomp::EndPhotoMarks();
   REXLOG_INFO("Photo mode: the game's time goes on");
 }
 
