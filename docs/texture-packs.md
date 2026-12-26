@@ -15,9 +15,10 @@ The game uses that folder by itself when it exists; the log says `HD textures fr
 `Texture replacement: N DDS files`. With no folder nothing changes. `texture_replace_dir = "<folder>"`
 in the settings file points it elsewhere.
 
-F4 > Grafik > **HD-Texturen** (`hd_textures`, on by default) switches between the pack and the
-game's own textures; it takes effect when the game starts again (the log then says `HD textures off`).
-The row is in all six games.
+A pack is used whenever its folder is there. To turn it off, rename the folder, or write
+`hd_textures = false` into the game's settings file (the log then says `HD textures off`); `true` there
+turns it on again. Either way it takes effect when the game starts again. This is the same in all six
+games.
 
 ## Making a pack
 

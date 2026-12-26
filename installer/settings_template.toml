@@ -22,7 +22,7 @@ present_interval = 1                      # 60 FPS (game default 2 = 30 FPS); ga
 # vulkan_device = -1                      # GPU index for multi-GPU systems, -1 = auto-pick
 
 ["GPU"]
-anisotropic_override = 5                  # texture filtering: 5 = 16x, 3 = 4x, 0 = off
+anisotropic_override = 5                  # distance sharpness (texture filtering): 5 = 16x, 3 = 4x, 0 = off
 
 ["UI"]
 # ui_scale = 1.5                          # ImGui overlay font/widget scale

@@ -22,8 +22,9 @@
 
 <br>
 
+> [!IMPORTANT]
 > **Made for myself, with AI.** This is a personal project: I wanted to play my own Skylanders on PC, and I share it
-> in case someone else wants that too. Almost all of the code was written by Claude, an AI; I decided what to
+> in case someone else wants that too. **Almost all of the code was written by Claude, an AI**; I decided what to
 > build, tested it and played. More in [How it was made](#how-it-was-made).
 
 **Skylanders: Swap Force** (Xbox 360, 2013) as a native Windows game: your real portal and figures or none at all, a controller, up to 3x the
@@ -71,7 +72,7 @@ What you need:
 - your own Xbox 360 disc of the game ([which one](#which-disc))
 - a controller (Xbox or compatible); keyboard and mouse work too. A real Portal of Power is optional.
 
-Tested on a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11): a steady 60 FPS at 2x (1440p). Without the frame cap the hub runs at about 135 FPS at 2x, with the native 3D picture on.
+Tested on a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11): a steady 60 FPS at 2x (1440p). Without the frame cap the hub runs at about 135 FPS at 2x, with *Base resolution* on *Full*.
 
 The setup isn't signed, so Windows may say "Windows protected your PC": click **More info**, then
 **Run anyway**. No admin rights needed.
@@ -140,7 +141,7 @@ me](https://github.com/tsapZ/SwapForceRecomp/issues/new/choose).
 |---|---|
 | Every story level loads | all 18, by script, last on 2026-12-01 |
 | Played by hand | the tutorial and the first level |
-| Real USB portal | a PS3 portal reads and saves figures; swapper toys on a real portal not yet ([#42](https://github.com/tsapZ/SwapForceRecomp/issues/42)) |
+| Real USB portal | a PS3 portal reads and saves figures; a player plays with real swapper toys on theirs ([#42](https://github.com/tsapZ/SwapForceRecomp/issues/42)) |
 | Two players | two controllers, by hand and by script |
 | Graphics | D3D12 and Vulkan, by script |
 
@@ -158,7 +159,7 @@ game. Questions and ideas: [Discussions](https://github.com/tsapZ/SkylandersCore
 **The setup says it's the wrong disc.** This port is made for one version of the game (see
 [Which disc](#which-disc)). If you have another one, open an issue with the message (it names the disc's title, region and hash).
 
-**It runs slowly.** Press F4, go to Graphics and pick *Performance*, or a lower internal resolution.
+**It runs slowly.** Press F4, go to Graphics and pick *Performance*, or a lower *Resolution*.
 The first visit to a new area can stutter for a moment while the graphics card's shaders are made;
 after that it's smooth.
 
@@ -246,6 +247,9 @@ The banner and the button at the top are drawn by Core of Light's [`tools/make_b
 - **[skylanders-portal](https://github.com/TheBiemGamer/skylanders-portal)** by TheBiemGamer
   provides the portal protocol, software and USB portal, overlay and figure catalog. Submodule,
   in a fork with the shared portal and settings menus on top; keeps its own license.
+- **[mitch030504](https://github.com/mitch030504)**: the native Vulkan renderer (*New Vulkan* in the settings),
+  added to the SDK in [this pull request](https://github.com/tsapZ/rexglue-sdk/pull/4), with our later changes on
+  top; also the Linux port.
 - **[morpheus284](https://github.com/morpheus284)**: the stone frame around the menus, cut from his Core of
   Light artwork, and the banner at the top, made from it (CC BY 4.0).
 - **[Laytonator2](https://github.com/Laytonator2)**: the PlayStation button prompts, drawn in the PS3's
