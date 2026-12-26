@@ -3,7 +3,11 @@
 //
 // All of it is the game's own, found in the recompiled code and its class lists (2026-12-24/25):
 //   - Its clock, the object at 0x832B3E5C, has a byte at +0x10: while it is set, sub_82B0E7E0 gives every frame a time of 0
-//     (tick_rest_hook.cpp has the clock's story).
+//     (tick_rest_hook.cpp has the clock's story). The game's frame, sub_82959A48, clears the byte (sub_829A1628) before it
+//     asks the clock as long as no pause of its own is on, so set once it did nothing: everything went on moving (seen in the
+//     pictures of a run, 2026-12-26). So it is set for the clock's own call only, every time, and is 0 again for all who ask
+//     for a pause. With a time of 0 the game's update, sub_829C8308, takes the way it has for that: nothing moves, the
+//     effects get 0 as well, and music and sounds go on.
 //   - The script functions disableHud and enableHud put the display away and bring it back, for cutscenes: sub_82BD0C40 puts an
 //     empty screen on the stack of the UI at [0x83131324] (+52, its count at +8), sub_82BD0C18 takes the last one off again.
 //     A notice of what to do next ("Talk To Flynn") is drawn even then (igJuiceProject _renderWhenDisabled). So the contexts
@@ -32,6 +36,7 @@
 #include "portal/photo_view.h"
 #include "portal_rex/photo_mode.h"
 
+extern "C" void __imp__sub_82B0E7E0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B992A8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82A02168(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82A00530(PPCContext& __restrict ctx, uint8_t* base);
@@ -64,6 +69,7 @@ float g_angle = 0;
 
 // The game's thread only.
 bool g_active = false;       // the mode is on: time stopped, display away
+uint32_t g_screens = 0;      // whose display we put away
 bool g_reading = false;      // the frame before that: what the game's own camera answers is kept
 uint32_t g_read_camera = 0;  // the one that answered
 float g_read_view[16];
@@ -79,10 +85,6 @@ void Call(PPCContext& ctx, uint8_t* base, void (*function)(PPCContext& __restric
   function(ctx, base);
   ctx = saved;
   ctx.fpscr.restoreGuestBits(saved.fpscr.csr);
-}
-
-void SetPaused(uint8_t* base, bool paused) {
-  base[kClock + kPaused] = paused ? 1 : 0;
 }
 
 // Every screen of the game's: drawn or not. What the switches were is kept for the way back.
@@ -112,9 +114,11 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
     return;
   }
   g_first.fov = skylanders::portal::VerticalFov(g_read_angle, Aspect(base, renderer));
-  SetPaused(base, true);
-  Call(ctx, base, __imp__sub_82BD0C40);
-  DrawScreens(base, false);
+  g_screens = Load32(base, kScreens);
+  if (GuestPointer(g_screens)) {
+    Call(ctx, base, __imp__sub_82BD0C40);
+    DrawScreens(base, false);
+  }
   g_active = true;
   REXLOG_INFO("Photo mode: the game's time stands still, camera {:08X} at {} {} {}, {} degrees", g_read_camera,
               g_first.eye.x * kUnits, g_first.eye.y * kUnits, g_first.eye.z * kUnits, g_first.fov);
@@ -122,9 +126,11 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
 
 void End(PPCContext& ctx, uint8_t* base) {
   g_camera = 0;
-  DrawScreens(base, true);
-  Call(ctx, base, __imp__sub_82BD0C18);
-  SetPaused(base, false);
+  // Another level may have made its display anew by now: that one we never put away.
+  if (GuestPointer(g_screens) && Load32(base, kScreens) == g_screens) {
+    DrawScreens(base, true);
+    Call(ctx, base, __imp__sub_82BD0C18);
+  }
   g_active = false;
   REXLOG_INFO("Photo mode: the game's time goes on");
 }
@@ -164,6 +170,18 @@ bool PhotoModeCanOpen() {
 }  // namespace swapforcerecomp
 
 void NoteSceneCamera(uint8_t* base, uint32_t camera);  // player_place_hook.cpp
+
+// The clock's update, once a frame and in the loops of a load: r3 = the clock. The first to see that the mode has closed, as
+// the renderer below may not come any more (a load began).
+REX_HOOK_RAW(sub_82B0E7E0) {
+  const bool ours = ctx.r3.u32 == kClock;
+  if (ours && g_active && !skylanders::PhotoModeOpen()) End(ctx, base);
+  if (!ours || !g_active) return __imp__sub_82B0E7E0(ctx, base);
+  const uint8_t was = base[kClock + kPaused];
+  base[kClock + kPaused] = 1;
+  __imp__sub_82B0E7E0(ctx, base);
+  base[kClock + kPaused] = was;
+}
 
 // The renderer's set-up of a frame: r3 = the renderer, r4 = the scene's camera.
 REX_HOOK_RAW(sub_82B992A8) {
