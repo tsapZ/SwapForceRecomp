@@ -73,7 +73,9 @@ set(SWAPFORCERECOMP_SOURCES
     src/hooks/newsworthy_hook.cpp
     src/hooks/physics_rest_hook.cpp
     src/hooks/post_effects_hook.cpp
+    src/hooks/save_before_swap_hook.cpp
     src/hooks/scene_size_hook.cpp
+    src/hooks/seller_hook.cpp
     src/hooks/skip_talks_hook.cpp
     src/hooks/stuck_falling_hook.cpp
     src/hooks/tick_rest_hook.cpp

@@ -45,6 +45,12 @@
 // Gold symbol ("ui:gold"): the HUD's coin, juicedomain_permanent.pak
 //   textures\juicestandard_coin_icon_10.igz (next to juice_player1hud_materials.igz; found by
 //   the archive's file names, 2026-10-21).
+// Soul Gem frame for the shop page of a run ("soulgem:frame", portal_rex/run_shop_look.h), read when it asks: the rim of the
+//   HUD's objective symbol, a gem with a violet swirl, collectibleicons.pak textures\juicestandard_soulgem_objec_4280016089.igz
+//   (100x100), whose middle is opened (portal/soul_gem_frame.h). The brighter gold one next to it (soulgemicon_gold) has the
+//   words PLACE HOLDER across its rim. The figure's collection icon goes into the frame (192x192): the pictures of the gems in
+//   the levels (textures\colormap_soulgems_3d_<character>_11.igz, 128x128) are earlier drawings, some without a background, and
+//   Fire Kraken's says PLACE HOLDER IMAGE too. Found by the archives' file names, 2026-12-24.
 
 #include "game_art.h"
 
@@ -70,6 +76,8 @@
 #include "alchemy/iga_archive.h"
 #include "alchemy/igx_reader.h"
 #include "guest_memory.h"
+#include "portal/soul_gem_frame.h"
+#include "portal_rex/menu_draw.h"
 #include "portal_rex/portal_menu.h"
 #include "portal_rex/settings_menu.h"
 #include "toy_images.h"
@@ -106,7 +114,11 @@ constexpr std::pair<const char*, const char*> kStatIcons[] = {
     {"strengthicon", "stats_icon_strength"},
 };
 
-bool German() { return Lower(rex::cvar::GetFlagByName("language")) == "german"; }
+// How far the objective symbol's gem reaches, of its half width: up to the dark blue edge inside the gold rim.
+constexpr float kSoulGemHole = 0.62f;
+
+// The setting itself says "auto" by default; GermanText knows the language the game got.
+bool German() { return skylanders::menu_draw::GermanText(); }
 
 // Xbox_Controller.tga (see the top): where the controller is in it, and the callout lines over it.
 // The lines are white, 3 to 4 pixels wide, with a soft shadow to the right of and below them.
@@ -519,6 +531,12 @@ class GameArt {
       if (!pak) return nullptr;
       auto index = FindFile(*pak, "textures\\juicestandard_swapzonesymbol_10.igz");
       return index ? DecodeUiIcon(*pak, *index) : nullptr;
+    }
+    if (kind == "soulgem" && what == "frame") {
+      const IgaArchive* pak = Pak("collectibleicons");
+      auto index = pak ? FindFile(*pak, "textures\\juicestandard_soulgem_objec_4280016089.igz") : std::nullopt;
+      auto picture = index ? DecodeUiIcon(*pak, *index) : nullptr;
+      return picture ? skylanders::portal::SoulGemFrame(*picture, kSoulGemHole) : nullptr;
     }
     if (kind == "ui" && what == "gold") {
       // The HUD's coin next to the gold amount: a texture file of its own in the HUD's archive.
