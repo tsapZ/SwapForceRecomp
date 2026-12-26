@@ -21,6 +21,7 @@
 //     camera itself stays where it was.
 
 #include "hooks/photo_mode_hook.h"
+#include "hooks/photo_walls_hook.h"
 
 #include <atomic>
 #include <cstdint>
@@ -53,7 +54,6 @@ constexpr uint32_t kContexts = 0x14, kContextCount = 4, kNotDrawn = 0x80;
 constexpr uint32_t kModel = 0x30;     // in the CCameraSystem
 constexpr uint32_t kViewport = 44, kAspect = 8;  // in the renderer, in its view
 constexpr float kUnits = 70;  // the game's units for one of the photo camera's (as in SuperChargers)
-constexpr float kAhead = 15;  // the ball the camera stays in is around the point this far in front of it
 
 uint32_t Load32(uint8_t* base, uint32_t address) { return rex::memory::load_and_swap<uint32_t>(base + address); }
 void Store32(uint8_t* base, uint32_t address, uint32_t v) { rex::memory::store_and_swap<uint32_t>(base + address, v); }
@@ -122,6 +122,7 @@ void Begin(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
   g_active = true;
   REXLOG_INFO("Photo mode: the game's time stands still, camera {:08X} at {} {} {}, {} degrees", g_read_camera,
               g_first.eye.x * kUnits, g_first.eye.y * kUnits, g_first.eye.z * kUnits, g_first.fov);
+  swapforcerecomp::BeginPhotoWalls(g_first);
 }
 
 void End(PPCContext& ctx, uint8_t* base) {
@@ -135,11 +136,10 @@ void End(PPCContext& ctx, uint8_t* base) {
   REXLOG_INFO("Photo mode: the game's time goes on");
 }
 
-void Frame(uint8_t* base, uint32_t renderer) {
+void Frame(PPCContext& ctx, uint8_t* base, uint32_t renderer) {
   using namespace skylanders::portal;
-  const PhotoVec middle{g_first.eye.x + g_first.forward.x * kAhead, g_first.eye.y + g_first.forward.y * kAhead,
-                        g_first.eye.z + g_first.forward.z * kAhead};
-  const PhotoPose pose = skylanders::PhotoCameraFrame(g_first, middle, {});
+  const auto around = swapforcerecomp::PhotoWallsNow(ctx, base);
+  const PhotoPose pose = skylanders::PhotoCameraFrame(g_first, around.middle, around.walls);
   ViewOfPose(pose, kUnits, g_view);
   g_forward = pose.forward;
   g_up = pose.up;
@@ -188,7 +188,7 @@ REX_HOOK_RAW(sub_82B992A8) {
   const uint32_t renderer = ctx.r3.u32, scene_camera = ctx.r4.u32;
   const bool open = skylanders::PhotoModeOpen();
   if (g_active && !open) End(ctx, base);
-  if (g_active) Frame(base, renderer);
+  if (g_active) Frame(ctx, base, renderer);
   g_reading = open && !g_active;
   if (g_reading) g_read_camera = 0;
   __imp__sub_82B992A8(ctx, base);
