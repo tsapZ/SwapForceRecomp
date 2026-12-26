@@ -77,6 +77,7 @@
 #include "alchemy/igx_reader.h"
 #include "guest_memory.h"
 #include "portal/soul_gem_frame.h"
+#include "portal_rex/menu_draw.h"
 #include "portal_rex/portal_menu.h"
 #include "portal_rex/settings_menu.h"
 #include "toy_images.h"
@@ -116,7 +117,8 @@ constexpr std::pair<const char*, const char*> kStatIcons[] = {
 // How far the objective symbol's gem reaches, of its half width: up to the dark blue edge inside the gold rim.
 constexpr float kSoulGemHole = 0.62f;
 
-bool German() { return Lower(rex::cvar::GetFlagByName("language")) == "german"; }
+// The setting itself says "auto" by default; GermanText knows the language the game got.
+bool German() { return skylanders::menu_draw::GermanText(); }
 
 // Xbox_Controller.tga (see the top): where the controller is in it, and the callout lines over it.
 // The lines are white, 3 to 4 pixels wide, with a soft shadow to the right of and below them.
