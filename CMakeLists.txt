@@ -73,6 +73,7 @@ set(SWAPFORCERECOMP_SOURCES
     src/hooks/fxaa_scale_hook.cpp
     src/hooks/newsworthy_hook.cpp
     src/hooks/physics_rest_hook.cpp
+    src/hooks/photo_marks_hook.cpp
     src/hooks/photo_mode_hook.cpp
     src/hooks/photo_walls_hook.cpp
     src/hooks/post_effects_hook.cpp
