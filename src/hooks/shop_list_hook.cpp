@@ -473,8 +473,16 @@ REX_HOOK_RAW(sub_82981A10) {
   ctx.r3.u64 = ware->bought ? 0 : 1;
 }
 
+// Only for the menu's purse (sub_82BD7FE8) and the scripts' question for a value (sub_827BB748), told by where the call returns to:
+// the toy's save asks here too (sub_82AA56C8 whether to write, sub_82AA40D8 what), and would put the coins on the
+// figure as its gold.
+static bool ForTheMenu(uint32_t returns_to) {
+  return (returns_to > 0x82BD7FE8 && returns_to < 0x82BD7FE8 + 72 * 4) ||
+         (returns_to > 0x827BB748 && returns_to < 0x827BB748 + 35 * 4);
+}
+
 REX_HOOK_RAW(sub_8298D410) {
-  if (g_on.load(std::memory_order_relaxed) && ctx.r4.u32 == kGold) {
+  if (g_on.load(std::memory_order_relaxed) && ctx.r4.u32 == kGold && ForTheMenu(uint32_t(ctx.lr))) {
     ctx.f1.f64 = double(run::CurrentChoices().coins);
     return;
   }
