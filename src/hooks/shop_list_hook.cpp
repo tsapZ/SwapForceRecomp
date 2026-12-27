@@ -47,6 +47,7 @@
 #include "portal/figure_info.h"
 #include "portal/gem_picture.h"
 #include "portal/run_logic.h"
+#include "portal/run_way_text.h"
 #include "portal_rex/menu_draw.h"
 #include "portal_rex/menu_parts.h"
 #include "portal_rex/portal_menu.h"
@@ -287,11 +288,6 @@ void ShowChosen(PPCContext& ctx, uint8_t* base) {
   REXLOG_INFO("Shop: the preview shows {}", ware->name);
 }
 
-std::string With(std::string line, std::string_view what, std::string_view by) {
-  if (const size_t at = line.find(what); at != line.npos) line.replace(at, what.size(), by);
-  return line;
-}
-
 // The three as the game had them, and the visit is over.
 void Close(const char* why) {
   if (g_step == Step::kClosed) return;
@@ -337,11 +333,9 @@ bool ShopListOpens(PPCContext& ctx, uint8_t* base, uint32_t interaction, uint32_
     ware.name = sky ? skylanders::portal::DisplayName(sky->name) : sold.skylander;
     if (ware.name.ends_with(" Bottom")) ware.name.resize(ware.name.size() - 7);  // a Swapper comes whole
     if (sky) ware.id = sky->id, ware.variant = sky->variant;
-    ware.text = skylanders::menu_draw::GermanText()
-                    ? "Element %e. Schlie\xC3\x9Ft sich f\xC3\xBCr %c M\xC3\xBCnzen deinem Durchlauf an."
-                    : "%e Skylander. Joins your run for %c coins.";
-    ware.text = With(ware.text, "%e", sky ? skylanders::menu_draw::ElementWord(skylanders::portal::FigureElement(*sky)) : "?");
-    ware.text = With(ware.text, "%c", std::to_string(skylanders::portal::run::kShopPrice));
+    ware.text = skylanders::run_way_text::WareText(
+        sky ? skylanders::menu_draw::ElementWord(skylanders::portal::FigureElement(*sky)) : "?",
+        skylanders::portal::run::kShopPrice, skylanders::menu_draw::GermanText());
     ware.price = Load(base, tracker + kPrice);
     ware.rank = Load(base, tracker + kRank);
     ware.seen = base[tracker + kSeen];
