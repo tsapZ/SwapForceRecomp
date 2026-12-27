@@ -24,6 +24,13 @@
 // else changes: the gem that is collected, saved and shown again later is the found one. (A copied pointer lives on: the
 // other tracker stays loaded as long as the game runs, and the game counts its own references when it copies one.)
 //
+// The preview after the message. The same behaviour (its tracker's handle at +0xC4, its page at +0xC0) hears the player's answer
+// in sub_82C11DA8 (r3 the behaviour, r4 the event) and asks "Would you like to preview <toy>?" for a Soul Gem, with the dialog
+// sub_82BD4180; sub_82C0E720 (r3 the behaviour), called by the answer's delegate sub_82C10788, starts the film (_movieName,
+// +0x60). All 32 of this game name a film of their own and all are on the disc, so in these two calls the toy and the film are
+// the joining one's as well. The older games' trackers have none and the game doesn't look: then the page is closed instead of
+// asking, as sub_82C11DA8 itself does it at 0x82C121D0 for a tracker that is gone.
+//
 // The trackers: CCollectibleTrackerSystem (+0x1C of the object kept at 0x83132108, as sub_82870F88 gets it) +0x0C its
 // data, +8 a list of lists, one of them the Soul Gems': 81 trackers in the order of data\collectibletrackers.igx, this
 // game's 32 first (where_hook.cpp kGemOrder, the order the save's bits have), then the older games' (kOlder). An
@@ -59,7 +66,12 @@
 
 extern "C" void __imp__sub_825221D0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82C09F70(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82C11DA8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82C0E720(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82BD4180(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_8250FC70(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_828570B8(PPCContext& __restrict ctx, uint8_t* base);  // the menus
+extern "C" void sub_82BD21C0(PPCContext& __restrict ctx, uint8_t* base);  // closes a page: r3 the menus, r4 the page's project
 
 namespace {
 
@@ -106,13 +118,59 @@ std::atomic<uint32_t> g_context{0};  // the visual context, from the last textur
 constexpr uint32_t kGemTracker = 0x820279D4;     // vtable
 constexpr uint32_t kSystemsHolder = 0x83132108;  // the object with the tracker system at +0x1C
 constexpr uint32_t kToyData = 0x5C;              // in a tracker
+constexpr uint32_t kFilm = 0x60;
 constexpr std::array<uint32_t, 5> kShown = {0x40, 0x44, 0x48, 0x4C, kToyData};
+constexpr std::array<uint32_t, 2> kPreview = {kToyData, kFilm};
+constexpr uint32_t kBehaviorPage = 0xC0, kBehaviorTracker = 0xC4;
+constexpr uint32_t kUnresolved = 0x03000000;  // a handle that has no object at +0x14 (yet)
 
 uint32_t Word(const uint8_t* base, uint32_t address) { return rex::memory::load_and_swap<uint32_t>(base + address); }
 void PutWord(uint8_t* base, uint32_t address, uint32_t value) {
   rex::memory::store_and_swap<uint32_t>(base + address, value);
 }
 bool GuestPointer(uint32_t v) { return v >= 0x40000000 && v < 0xC0000000 && !(v & 3); }
+
+// The found tracker's fields are the joiner's as long as this lives.
+template <size_t N>
+class Lent {
+ public:
+  Lent(uint8_t* base, uint32_t found, uint32_t joiner, const std::array<uint32_t, N>& fields)
+      : base_(base), found_(found), fields_(fields) {
+    for (size_t i = 0; i < N; ++i) {
+      own_[i] = Word(base, found + fields[i]);
+      PutWord(base, found + fields[i], Word(base, joiner + fields[i]));
+    }
+  }
+  ~Lent() {
+    for (size_t i = 0; i < N; ++i) PutWord(base_, found_ + fields_[i], own_[i]);
+  }
+  Lent(const Lent&) = delete;
+  Lent& operator=(const Lent&) = delete;
+
+ private:
+  uint8_t* base_;
+  uint32_t found_;
+  const std::array<uint32_t, N>& fields_;
+  std::array<uint32_t, N> own_;
+};
+
+// The last message's trackers, 0: the game's own message. On the game's thread.
+struct Named {
+  uint32_t found = 0, joiner = 0;
+} g_named;
+uint32_t g_no_question = 0;  // the behaviour whose question would be about somebody without a film
+
+// Whether the message before was one of ours and this behaviour is still at its gem.
+bool NamedHere(const uint8_t* base, uint32_t behavior) {
+  if (!g_named.joiner || !skylanders::run::GemsAreRandom()) return false;
+  const uint32_t handle = Word(base, behavior + kBehaviorTracker);
+  return GuestPointer(handle) && !(Word(base, handle) & kUnresolved) && Word(base, handle + 0x14) == g_named.found;
+}
+
+bool HasFilm(const uint8_t* base, uint32_t tracker) {
+  const uint32_t name = Word(base, tracker + kFilm) & ~1u;  // the lowest bit may be a tag
+  return name >= 0x40000000 && name < 0xC0000000 && base[name];
+}
 
 // The game's list of Soul Gem trackers: the address of its pointers, 0 when it isn't there as expected.
 uint32_t GemTrackers(const uint8_t* base) {
@@ -159,7 +217,7 @@ uint32_t JoinerTracker(const uint8_t* base, uint32_t found) {
     const uint32_t tracker = Word(base, trackers + 4 * i);
     // The toy's data must be loaded: its handle resolved, as the game asks (sub_8299C9A0).
     const uint32_t handle = Word(base, tracker + kToyData);
-    if (!GuestPointer(handle) || (Word(base, handle) & 0x03000000) || !GuestPointer(Word(base, handle + 0x14))) break;
+    if (!GuestPointer(handle) || (Word(base, handle) & kUnresolved) || !GuestPointer(Word(base, handle + 0x14))) break;
     REXLOG_INFO("Soul Gem mark: the message for {}'s gem shows {}", gem, joins);
     return tracker;
   }
@@ -254,15 +312,41 @@ REX_HOOK_RAW(sub_82C09F70) {
     found = GuestPointer(data) ? Word(base, data + 0x44) : 0;
     if (GuestPointer(found) && Word(base, found) == kGemTracker) joiner = JoinerTracker(base, found);
   }
+  g_named = {joiner ? found : 0, joiner};
   if (!joiner) {
     __imp__sub_82C09F70(ctx, base);
     return;
   }
-  std::array<uint32_t, kShown.size()> own;
-  for (size_t i = 0; i < kShown.size(); ++i) {
-    own[i] = Word(base, found + kShown[i]);
-    PutWord(base, found + kShown[i], Word(base, joiner + kShown[i]));
-  }
+  const Lent lent(base, found, joiner, kShown);
   __imp__sub_82C09F70(ctx, base);
-  for (size_t i = 0; i < kShown.size(); ++i) PutWord(base, found + kShown[i], own[i]);
+}
+
+// The answer to the message, the question after it.
+REX_HOOK_RAW(sub_82C11DA8) {
+  if (!NamedHere(base, ctx.r3.u32)) return __imp__sub_82C11DA8(ctx, base);
+  if (!HasFilm(base, g_named.joiner)) {
+    g_no_question = ctx.r3.u32;
+    __imp__sub_82C11DA8(ctx, base);
+    g_no_question = 0;
+    return;
+  }
+  const Lent lent(base, g_named.found, g_named.joiner, kPreview);
+  __imp__sub_82C11DA8(ctx, base);
+}
+
+// "Yes": the film.
+REX_HOOK_RAW(sub_82C0E720) {
+  if (!NamedHere(base, ctx.r3.u32) || !HasFilm(base, g_named.joiner)) return __imp__sub_82C0E720(ctx, base);
+  const Lent lent(base, g_named.found, g_named.joiner, kPreview);
+  __imp__sub_82C0E720(ctx, base);
+}
+
+// A dialog with a question; five of the menus' functions open one. Nothing uses what it returns in sub_82C11DA8.
+REX_HOOK_RAW(sub_82BD4180) {
+  if (!g_no_question) return __imp__sub_82BD4180(ctx, base);
+  const uint32_t project = Word(base, Word(base, g_no_question + kBehaviorPage) + 0x14);
+  REXLOG_INFO("Soul Gem mark: who joins has no film here, no question about a preview");
+  sub_828570B8(ctx, base);
+  ctx.r4.u64 = project;
+  sub_82BD21C0(ctx, base);
 }
