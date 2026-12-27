@@ -278,7 +278,7 @@ begin
   else if ResultCode = 3 then
     ErrorMsg := 'Could not read ' + CandidateXex + ' to check its version.'
   else if ResultCode = 2 then begin
-    ErrorMsg := 'This is not the supported Skylanders: Swap Force version (Xbox 360, Europe / PAL). ' +
+    ErrorMsg := 'This is another edition of Skylanders: Swap Force than the ones that work here. ' +
       'The installer will not continue with an unsupported copy of the game.';
     if LoadStringFromFile(CheckOutput, CheckText) then
       ErrorMsg := ErrorMsg + #13#10#13#10 + String(CheckText) + #13#10 +
@@ -463,7 +463,7 @@ end;
 procedure InitializeWizard;
 begin
   RomPage := CreateCustomPage(wpSelectDir, 'Game Files',
-    'Locate your Skylanders: Swap Force disc (Xbox 360, Europe / PAL)');
+    'Locate your Skylanders: Swap Force disc (Xbox 360)');
 
   RomIsIsoRadio := TNewRadioButton.Create(RomPage);
   RomIsIsoRadio.Parent := RomPage.Surface;
