@@ -15,10 +15,10 @@ Each statement has a basis tag:
 - For SwapForceRecomp, use a wired PS3, PS4, Wii, Wii U or PC portal. Any generation works.
   Swap Force or newer is best. [T][I]
 - A Giants portal works. It has been tested with a PS3 Giants portal. [T]
-- Spyro's Adventure portals should work the same way. Nobody has tested one yet. [I]
-- Xbox 360 portals do not work yet. They are a different USB device. [S][I]
+- The wireless Spyro's Adventure portal works too, through its USB receiver. [T]
+- Xbox 360 portals work with the WinUSB driver (Zadig). They are a different USB device. [T]
 - Xbox One portals do not work. No emulator supports them either. [S]
-- No driver install is needed. Do not use Zadig on the portal for this port. [T][I]
+- Every other portal needs no driver install. The WinUSB driver from a Dolphin or Cemu setup is fine as well. [T]
 
 ## 1. Portal generations
 
