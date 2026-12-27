@@ -524,8 +524,7 @@ Testing rule: copied `--user_data_root`; scripted runs use `--input_script` (doc
   instead of 23 % from 1040x620 (`scene_size_hook.cpp`). It fits the Cemu graphic pack for the Wii U
   version, which renders that version's scene at 1280x720 and needs a shader fix for "the skipped
   upscale step": with a scene of the screen's size the game seems to skip its upscale pass and share
-  the screen's targets, which the emulated EDRAM path doesn't survive. Research on how other ports
-  get 4K: tsapZ/SkylandersCoreOfLight docs/other-ports.md.
+  the screen's targets, which the emulated EDRAM path doesn't survive.
 - **The green Vicarious Visions logo is fixed** (#36, SDK fork `fix/vertex-buffer-cpu-writes`). A
   RenderDoc capture of each logo (new script `tools/renderdoc/vsout.py`: the vertex shader's outputs
   per vertex) showed both drawn from the same 2048x1024 / 1024x512 YUV textures with the same

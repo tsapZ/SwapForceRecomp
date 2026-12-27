@@ -6,7 +6,6 @@ resolves. That is where the limits come from (the 1040x620 scene, resolution onl
 render targets, about a quarter of the GPU time in EDRAM emulation, docs/performance.md). A native
 renderer would replace that emulation with code that draws the game's frames with D3D12/Vulkan
 directly. This page records what was measured to estimate the work, and what other ports did.
-Research behind it: tsapZ/SkylandersCoreOfLight docs/other-ports.md and docs/ai-recomp.md.
 
 ## Measured in this game
 
