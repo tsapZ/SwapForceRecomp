@@ -77,6 +77,7 @@
 #include "alchemy/igx_reader.h"
 #include "guest_memory.h"
 #include "portal/soul_gem_frame.h"
+#include "portal/texts.h"
 #include "portal_rex/menu_draw.h"
 #include "portal_rex/portal_menu.h"
 #include "portal_rex/settings_menu.h"
@@ -766,6 +767,7 @@ struct SwapSkill {
   const char* english;
   const char* german;
 };
+// texts: "Rocket", "Spin", "Dig", "Bounce", "Sneak", "Teleport", "Speed", "Climb"
 std::optional<skylanders::FigureTrait> SwapSkillOf(uint16_t id) {
   static const SwapSkill kRocket{"roc", "Rocket", "Rakete"}, kSpin{"twi", "Spin", "Wirbeln"},
       kDig{"bur", "Dig", "Buddeln"}, kBounce{"bou", "Bounce", "H\xC3\xBC" "pfen"},
@@ -793,7 +795,7 @@ std::optional<skylanders::FigureTrait> SwapSkillOf(uint16_t id) {
   const SwapSkill& skill = *kBottoms[id - 1000];
   skylanders::FigureTrait trait;
   trait.image = std::string("swap:") + skill.code;
-  trait.name = German() ? skill.german : skill.english;
+  trait.name = skylanders::texts::Pick(German(), skill.english, skill.german);
   return trait;
 }
 
