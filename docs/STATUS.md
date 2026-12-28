@@ -1317,3 +1317,8 @@ above and docs/roadmap.md.
 ## 2026-12-27: shared libraries
 
 - Game mode switches with random Soul Gems and Adventure Packs, photo mode in all six games, safer figure saves
+
+## 2026-12-28: shared libraries
+
+- Swappers from the portal menu work with Shared progress on (#92): both halves reach the game together. With 0.1 to 0.25 s between them
+  the game shows the two elements and asks for a Skylander again; at once, or from 0.3 s on, it takes them (11 placements per run on the laptop).
