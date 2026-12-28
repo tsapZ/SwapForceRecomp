@@ -1320,5 +1320,6 @@ above and docs/roadmap.md.
 
 ## 2026-12-28: shared libraries
 
-- Swappers from the portal menu work with Shared progress on (#92): both halves reach the game together. With 0.1 to 0.25 s between them
-  the game shows the two elements and asks for a Skylander again; at once, or from 0.3 s on, it takes them (11 placements per run on the laptop).
+- Swappers from the portal menu work with Shared progress on (#92): both halves reach the game together. Measured on the laptop
+  (two runs of 11 placements): 0.1 to 0.23 s apart the game shows the two elements and asks for a Skylander again, at 0.27 and 0.28 s it asks
+  again but takes them in the end, at once or from 0.38 s on it takes them right away.
