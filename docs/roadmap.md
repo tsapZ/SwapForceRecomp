@@ -1,5 +1,8 @@
 # Roadmap
 
+This is the plan the port started with, from October 2026. What is being worked on now is on the
+[board](https://github.com/users/tsapZ/projects/1), how far the game is in the [README](../README.md#how-far-it-is).
+
 Where the project stands, what is done, what comes next. Details of every session are in
 [STATUS.md](STATUS.md); each phase is a GitHub milestone. A step only counts as done when it was
 observed in a real build or a real play test, not inferred.
@@ -8,12 +11,12 @@ observed in a real build or a real play test, not inferred.
 
 | Phase | State | Issues | What is left |
 |---|---|---|---|
-| 0 Repository and scaffold | ✅ done | 3/3 | – |
-| 1 Recompile and boot | ✅ done | 8/8 | – |
-| 2 In-game | ✅ done | 11/11 | – |
-| 3 Portal | 🟡 almost | 6/7 | a swapper on the real USB portal (#42) |
-| 4 4K and polish | 🟡 in progress | 16/26 | controller portal menu (#40, #46, #47), performance and picture quality (#44, #41, #50), installer (#27), wiki (#4) |
-| 5 Online co-op (stretch) | ➡️ moved | – | to the hub repo [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) (its #1-#3), with the profiles idea (#51, there #4): both are for every game |
+| 0 Repository and scaffold | done | 3/3 | – |
+| 1 Recompile and boot | done | 8/8 | – |
+| 2 In-game | done | 11/11 | – |
+| 3 Portal | almost | 6/7 | a swapper on the real USB portal (#42) |
+| 4 4K and polish | in progress | 16/26 | controller portal menu (#40, #46, #47), performance and picture quality (#44, #41, #50), installer (#27), wiki (#4) |
+| 5 Online co-op (stretch) | moved | – | to the hub repo [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) (its #1-#3), with the profiles idea (#51, there #4): both are for every game |
 
 **Where we are:** the first level is played through at over 100 FPS (1440p), the hub runs at about
 80 FPS, with the emulated and the real portal. Gameplay works; the focus now is performance, picture
@@ -39,7 +42,7 @@ quality, then the controller-only Skylanders-style menus and a release.
 | In parallel | The other games as their own projects: SSARecomp (Spyro's Adventure, playable since 2026-10-20) and GiantsRecomp (Giants, first level playable since 2026-10-20), sharing this project's SDK fork branch `skylanders`, the portal fork and the figure folder `Documents\Skylanders\Figures` | me |
 | After all games | The hub, [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) (own repo: launcher, figure library, profiles, online co-op) | both |
 
-## Phase 0: repository and scaffold ✅
+## Phase 0: repository and scaffold (done)
 
 Set up the repository from the GiantsRecomp template, without any game data.
 
@@ -49,7 +52,7 @@ Set up the repository from the GiantsRecomp template, without any game data.
 
 **Done when:** configure succeeds without a ROM and its limits are documented. Observed 2026-10-16.
 
-## Phase 1: recompile and boot ✅
+## Phase 1: recompile and boot (done)
 
 - [x] Disc extracted, `default.xex` hash recorded: EU/PAL, v0.0.0.26, title `415608E9` (#5)
 - [x] Headless Ghidra tooling (#6)
@@ -60,7 +63,7 @@ Set up the repository from the GiantsRecomp template, without any game data.
 
 **Done when:** the logos or the intro video play. Observed 2026-10-16.
 
-## Phase 2: in-game ✅
+## Phase 2: in-game (done)
 
 - [x] Main menu, loading into the first level, saving and loading (#12, #13, #15)
 - [x] Audio (#14, #32)
@@ -73,7 +76,7 @@ Set up the repository from the GiantsRecomp template, without any game data.
 **Done when:** the first level can be played through with a controller. Observed 2026-10-17 (played
 with keyboard; controller input verified in the tutorial).
 
-## Phase 3: portal 🟡
+## Phase 3: portal (in progress)
 
 - [x] `portal_mode` software / usb / none (#18)
 - [x] Normal figure on the emulated portal, progress written back (#19)
@@ -84,7 +87,7 @@ with keyboard; controller input verified in the tutorial).
 
 **Done when:** a swapper can be placed, swapped and saved with both the emulated and the USB portal.
 
-## Phase 4: 4K and polish 🟡
+## Phase 4: 4K and polish (in progress)
 
 - [x] Intro skip, opening movie optional (#25)
 - [x] Settings overlay F4 (#26)
@@ -136,7 +139,7 @@ with keyboard; controller input verified in the tutorial).
 **Done when:** 4K and 21:9 render correctly, the portal can be used with a controller only, and the
 installer works on a clean Windows VM.
 
-## Phase 5 (stretch): online co-op, moved to the hub ➡️
+## Phase 5 (stretch): online co-op, moved to the hub
 
 The proposal (#28), the remote play research (#29) and the figure sync design (#30) were written
 here and moved on 2026-10-20 to the hub repo, [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight), as its
