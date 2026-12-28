@@ -13,6 +13,7 @@ input from the game while they are open.
 | Swap wheel: hold the button, point at one of the last or pinned Skylanders with the right stick, let go | none set, F4 > Controls | | `portal_swap_wheel_buttons`, `portal_swap_wheel_place` |
 | Player menu: which controller is which player | L3 + R3, or F4 > Portal > "Open the player menu" | F9 | `player_menu_buttons`, `bind_player_menu` |
 | Photo mode: the game stands still, the camera flies freely, pictures go to Pictures\Skylanders\Swap Force | F4 > Game > "Photo mode" | F1 | `bind_photo_mode`, `photo_mode_range`, `photo_mode_walls` |
+| Free camera (experimental, off at first): a third-person camera, or one you turn with the right stick | F4 > Camera > "Free camera" | | `free_camera`, `free_camera_mode` |
 | Settings menu (also over the portal or player menu, which then closes like with B) | Back + RB | F4 | `settings_menu_buttons`, `bind_settings_menu` |
 | Achievements | F4 > Game > Achievements | F7 | `bind_achievements` |
 | Report a problem: one ZIP on the desktop with the logs, the settings, the kind of problem (and a few typed words), the picture of the moment and small ones of the last 20 seconds | F4 > Game > "Report a problem" | | |

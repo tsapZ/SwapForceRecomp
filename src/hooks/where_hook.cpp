@@ -32,8 +32,10 @@
 #include <rex/ppc/context.h>
 
 #include "dev/where.h"
+#include "hooks/free_camera_hook.h"
 #include "hooks/seller_hook.h"
 #include "hooks/gem_mark_hook.h"
+#include "portal_rex/free_camera.h"
 #include "portal_rex/player_places.h"
 #include "portal/vv_save.h"
 #include "portal_rex/portal_menu.h"
@@ -252,6 +254,9 @@ REX_HOOK_RAW(sub_82A4A828) {
       if (swapforcerecomp::SellerWanted() || seller) {
         seller = swapforcerecomp::SellerWanted();
         swapforcerecomp::SellerFrame(ctx, base, skylanders::dev::ArchiveLevel(), Load32(base, entity + 1032));
+      }
+      if (skylanders::free_camera::Wanted() && Load32(base, entity + 1032) == 0) {
+        swapforcerecomp::NoteCameraPlayer(LoadFloat(base, entity + 40), LoadFloat(base, entity + 44), LoadFloat(base, entity + 48));
       }
       // +1032 is the player's number (sub_829A0F48 compares it with the players' list): 0 player 1, 1 player 2.
       if (skylanders::PlayerPlacesWanted()) {
