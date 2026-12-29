@@ -95,6 +95,7 @@ Windows took a file away? New programs without a signature get such false alarms
 - **A sharper picture:** 1x, 2x or 3x the console's 720p, the 3D scene drawn at the full 720p instead
   of the console's smaller size, sharpening (AMD CAS, or FSR 1 when the window is bigger) and 16x
   texture filtering, with the presets *Fastest*, *Performance*, *Full HD*, *Quality*, *Best* and *As on the console*.
+  Glow (bloom) can be turned down, and motion blur starts off.
 - **60 FPS**, or 30 as on the console, or 144 and more. The game keeps its normal speed.
 - **Ultrawide:** a wider window shows more to the sides.
 - **No portal needed:** when the game asks for a Skylander, a menu with every figure opens by itself,
@@ -205,9 +206,10 @@ check it. Another pressing with the same code works as well: they also compare t
 
 Open an [issue](https://github.com/tsapZ/SwapForceRecomp/issues/new/choose) with the **Problem** form:
 what you did and what happened. It helps a lot to attach a report: press **F12** right where it
-happens, then F4 > Game > **Report a problem**. That's one text file on your desktop with the latest
-logs and settings, your Windows user name taken out. If the game doesn't start any more, Core of
-Light makes the same file: its settings (**LB**) > **Updates and help** > **Report a problem**.
+happens, then F4 > Game > **Report a problem**. That's one ZIP on your desktop with the latest logs,
+your settings and pictures of the last 20 seconds; your Windows user name is taken out of the texts. Drag it in as it is.
+If the game doesn't start any more, Core of Light makes a report without pictures, a text file: its
+settings (**LB**) > **Updates and help** > **Report a problem**.
 
 <br>
 
