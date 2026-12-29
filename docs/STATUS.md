@@ -1323,3 +1323,7 @@ above and docs/roadmap.md.
 - Swappers from the portal menu work with Shared progress on (#92): both halves reach the game together. Measured on the laptop
   (two runs of 11 placements): 0.1 to 0.23 s apart the game shows the two elements and asks for a Skylander again, at 0.27 and 0.28 s it asks
   again but takes them in the end, at once or from 0.38 s on it takes them right away.
+
+## 2026-12-29: shared libraries
+
+- Our menus in ten more languages, the rules of a run are chosen before it starts, Spyro shadows without blocks, the balls of Midnight Museum roll as on the console
