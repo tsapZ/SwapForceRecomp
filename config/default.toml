@@ -378,3 +378,22 @@ jump_address_on_true = 0x82D544B4
 # Found 2026-12-26 from the class igVfxSpawnedEffect: its callers walk the manager's list of running effects. Safe: the bit
 # is only read in there and put back right after the call, so nothing of the game stays changed when the mode closes or
 # the level goes. The list of files is the igObjectStreamManager's at [0x8340C2BC], only read, once when the mode opens.
+
+# How many things of one class the effects may have: sub_825CCB30 (class in r4, the number from the game's data in r5)
+# writes it into the class's igVfxRuntimeObjectInfo +16 before the pool is made. src/hooks/effect_places_hook.cpp doubles
+# the 600 CVfxBolt, the part that holds an effect on a thing: with none left the effect stays away, and the elemental
+# gates' script never tries again (Swap Force #95, a ring without its disc). Found 2026-12-30 by reading the pools of a
+# running game and by making this one smaller. Safe: r28 is the function's own copy of the number and r30 that of the
+# class, both only read below; 96 KB more.
+[[midasm_hook]]
+address = 0x825CCB60
+name = "EffectPlacesHook"
+registers = ["r30", "r28"]
+
+# sub_825CF828 takes one from such a pool; 0x825CF900 is its way on when the pool gave none (it notes "out of memory" for
+# the developers and returns nothing). The hook, on the instruction after the branch target, writes one line per pool into
+# the log. Safe: it only reads r31, the pool's igVfxRuntimeObjectInfo.
+[[midasm_hook]]
+address = 0x825CF904
+name = "EffectPoolEmptyHook"
+registers = ["r31"]
