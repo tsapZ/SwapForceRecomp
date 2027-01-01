@@ -20,6 +20,7 @@
 //     four answer with the photo camera's, to whoever asks (what is far away is left out by the same matrix). The game's
 //     camera itself stays where it was.
 
+#include "hooks/free_camera_hook.h"
 #include "hooks/photo_marks_hook.h"
 #include "hooks/photo_mode_hook.h"
 #include "hooks/photo_walls_hook.h"
@@ -194,7 +195,10 @@ REX_HOOK_RAW(sub_82B992A8) {
   if (g_active) Frame(ctx, base, renderer);
   g_reading = open && !g_active;
   if (g_reading) g_read_camera = 0;
+  // The free camera answers for the renderer only, also in the frame the photo mode starts from.
+  if (!g_active) swapforcerecomp::BeginFreeCamera();
   __imp__sub_82B992A8(ctx, base);
+  swapforcerecomp::EndFreeCamera();
   if (g_reading) {
     g_reading = false;
     Begin(ctx, base, renderer);
@@ -206,6 +210,7 @@ REX_HOOK_RAW(sub_82B992A8) {
 REX_HOOK_RAW(sub_82A02168) {
   const uint32_t out = ctx.r3.u32, camera = ctx.r4.u32;
   __imp__sub_82A02168(ctx, base);
+  swapforcerecomp::FreeCameraView(base, out);
   if (g_camera && g_camera == camera) {
     for (uint32_t i = 0; i < 16; ++i) StoreFloat(base, out + 4 * i, g_view[i]);
   } else if (g_reading && !g_read_camera) {
@@ -218,6 +223,7 @@ REX_HOOK_RAW(sub_82A02168) {
 REX_HOOK_RAW(sub_82A00530) {
   const uint32_t out = ctx.r3.u32, model = ctx.r4.u32;
   __imp__sub_82A00530(ctx, base);
+  swapforcerecomp::FreeCameraForward(base, out);
   if (g_camera && g_camera + kModel == model) Answer(base, out, g_forward);
 }
 
@@ -225,6 +231,7 @@ REX_HOOK_RAW(sub_82A00530) {
 REX_HOOK_RAW(sub_82A004D8) {
   const uint32_t out = ctx.r3.u32, model = ctx.r4.u32;
   __imp__sub_82A004D8(ctx, base);
+  swapforcerecomp::FreeCameraUp(base, out);
   if (g_camera && g_camera + kModel == model) Answer(base, out, g_up);
 }
 
@@ -232,6 +239,7 @@ REX_HOOK_RAW(sub_82A004D8) {
 REX_HOOK_RAW(sub_82A04CE8) {
   const uint32_t camera = ctx.r3.u32;
   __imp__sub_82A04CE8(ctx, base);
+  swapforcerecomp::FreeCameraAcross(ctx, base, camera);
   if (g_camera && g_camera == camera) {
     ctx.f1.f64 = g_angle;
   } else if (g_reading) {
